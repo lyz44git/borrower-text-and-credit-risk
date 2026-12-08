@@ -36,3 +36,11 @@ code had to choose something the plan did not fix, and the one analysis added af
   fitted on employer names and applied to occupations. The same layers, placebo and rule are therefore refitted on
   occupations only: fit 2013-10 to 2014-09, validation 2014-10 to 2014-12, test 2015. This is exploratory: it was
   chosen after seeing the main-window result and is reported apart from the plan's rule.
+
+- **Published designs** (`scripts/08_published_designs.py`, `reports/published_designs/`). The description gain
+  (0.0024 on all test loans, 0.0069 on those with a description) is smaller than the best-known published gain
+  (0.019, Netzer et al. 2019, Prosper). To see how much of the distance is design, the description score is added
+  to three baselines (the eight application fields of Sanz-Guerrero and Arroyo 2024; B; B+G) on the loans with a
+  description, out of time and under random stratified 5-fold cross-validation, and the out-of-time gain is split
+  by the number of words written. This is exploratory: it was chosen after seeing the description results, uses
+  seeds 0 to 2, and reports point estimates without intervals. Nothing in the plan's rule changes.

@@ -1,0 +1,91 @@
+{
+ "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+ "loans_with_description": 96751,
+ "default_rate": 0.12558009736333475,
+ "words": {
+  "mean": 36.921468511953364,
+  "median": 24.0,
+  "p25": 10.0,
+  "p75": 48.0,
+  "share_under_10": 0.22619921241124122
+ },
+ "words_median_by_year": {
+  "2007": 29.0,
+  "2008": 37.0,
+  "2009": 54.0,
+  "2010": 55.0,
+  "2011": 39.0,
+  "2012": 28.0,
+  "2013": 18.0,
+  "2014": 15.0
+ },
+ "out_of_time": {
+  "test_loans": 63672,
+  "text_only_auc": 0.5767446219812769,
+  "narrow (8 application fields)": {
+   "without_text": 0.614923175296322,
+   "with_text": 0.6233214229185375,
+   "gain": 0.008398247622215527
+  },
+  "B (bureau and application)": {
+   "without_text": 0.6203956711392142,
+   "with_text": 0.6311768513391036,
+   "gain": 0.010781180199889384
+  },
+  "B+G (adds the platform's sub-grade)": {
+   "without_text": 0.6448856291202433,
+   "with_text": 0.650623654791693,
+   "gain": 0.005738025671449765
+  }
+ },
+ "random_5_fold": {
+  "text_only_auc": 0.5998621731650235,
+  "narrow (8 application fields)": {
+   "without_text": 0.6528267598233937,
+   "with_text": 0.6663209995231549,
+   "gain": 0.013494239699761268
+  },
+  "B (bureau and application)": {
+   "without_text": 0.6713883310780115,
+   "with_text": 0.6817017835793028,
+   "gain": 0.010313452501291231
+  },
+  "B+G (adds the platform's sub-grade)": {
+   "without_text": 0.6792547578580315,
+   "with_text": 0.6890463065964012,
+   "gain": 0.009791548738369737
+  }
+ },
+ "by_length_out_of_time": {
+  "1-10 words": {
+   "loans": 17531,
+   "default_rate": 0.13313558838628714,
+   "gain": -0.002658402509086666,
+   "text_only_auc": 0.5481075477227133
+  },
+  "10-25 words": {
+   "loans": 20298,
+   "default_rate": 0.12301704601438565,
+   "gain": 0.0028452546516297694,
+   "text_only_auc": 0.5684595009882878
+  },
+  "25-50 words": {
+   "loans": 16591,
+   "default_rate": 0.11512265686215419,
+   "gain": 0.013912165562141587,
+   "text_only_auc": 0.5991138954755425
+  },
+  "50-100 words": {
+   "loans": 8461,
+   "default_rate": 0.11488003782058859,
+   "gain": 0.011009975124009141,
+   "text_only_auc": 0.5996618085125675
+  },
+  "100+ words": {
+   "loans": 791,
+   "default_rate": 0.13274336283185842,
+   "gain": 0.024087185894765883,
+   "text_only_auc": 0.6707621824239899
+  }
+ }
+}

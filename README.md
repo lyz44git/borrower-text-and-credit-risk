@@ -9,6 +9,9 @@
 > descriptions swapped between loans of the same month and grade does not; its sentiment adds nothing beyond its
 > placebo. Across all loans, no text source measurably changes how many defaults a 10% decline rule avoids, and once
 > the platform stopped collecting descriptions the model built on them was no better than one without them.
+> The size agrees with what has been published on the same file (0.0069 on loans with a description, here and in
+> Sanz-Guerrero and Arroyo, 2024); larger published gains come from much longer texts and random test folds
+> ([comparison](#against-published-results)).
 
 ## Question
 
@@ -163,6 +166,66 @@ H2O gradient boosting on the main window gives B+G 0.663 and B+G+J 0.662 (LightG
 seeds: 0.668 and 0.668), a job-title gain of −0.0009 (−0.0017 to 0.0000), and rank correlations of 0.97 with the
 LightGBM scores. The conclusion on the job title does not depend on the implementation.
 
+## Against published results
+
+A gain of 0.0024 AUC looks small next to the best-known result on borrower text, and published studies do not agree
+with each other. Before reading the number as a failure of the text or of the model, the same loans were refitted
+under the designs those studies used ([`scripts/08_published_designs.py`](scripts/08_published_designs.py),
+exploratory, point estimates).
+
+| Study | Loans | Text | Test | AUC without and with text |
+|---|---|---|---|---|
+| [Netzer, Lemaire and Herzenstein (2019)](https://business.columbia.edu/sites/default/files-efs/pubfiles/15033/When%20Words%20Sweat.pdf) | Prosper, 2007-04 to 2008-10; 19,446 funded loans, 35% default | written to win lenders' bids; 208 words on average | random 10-fold; baseline has credit grade and lender rate | 0.7072 to 0.7260 (+0.019); text alone 0.667 |
+| [Sanz-Guerrero and Arroyo (2024)](https://arxiv.org/abs/2401.16458) | LendingClub; the 119,101 loans with a description, 15% default | the same field as here; 37 words on average, median 24 | random 5-fold; baseline of eight application fields, no grade | 0.6575 to 0.6644 (+0.0069) with a fine-tuned BERT score |
+| [Stevenson, Mues and Bravo (2021)](https://arxiv.org/abs/2003.08964) | a small-business lender, 60,000 loans | written by the loan officer; about 200 words | random hold-out and two out-of-time years | combined within 0.01 of structured data alone; text alone 0.61 to 0.71 |
+| [Dorfleitner et al. (2016)](https://econpapers.repec.org/RePEc:eee:jbfina:v:64:y:2016:i:c:p:169-187) | Smava and Auxmoney | description text | regressions on funded loans | text predicts funding, hardly default |
+
+[Kriebel and Stitz (2022)](https://ideas.repec.org/a/eee/ejores/v302y2022i1p309-323.html) also use LendingClub text
+and report that it improves default prediction; their figures are not compared here.
+
+**The same designs on these loans.** 96,751 loans with a description, issued up to 2014-03 (13% default, 37 words on
+average, median 24). The description score is the TF-IDF model of layer D2, added directly to each baseline.
+
+| Baseline | Out of time: without, with, gain | Random 5-fold: without, with, gain |
+|---|---|---|
+| Eight application fields (as Sanz-Guerrero and Arroyo) | 0.6149, 0.6233, **+0.0084** | 0.6528, 0.6663, **+0.0135** |
+| B: bureau and application | 0.6204, 0.6312, **+0.0108** | 0.6714, 0.6817, **+0.0103** |
+| B+G: adds the platform's sub-grade | 0.6449, 0.6506, **+0.0057** | 0.6793, 0.6890, **+0.0098** |
+| Text alone | 0.577 | 0.600 |
+
+Out of time, by how much the applicant wrote (gain over B+G on the 63,672 test loans with a description):
+
+| Words | Loans | Gain | Text alone |
+|---|---|---|---|
+| under 10 | 17,531 | −0.0027 | 0.548 |
+| 10 to 24 | 20,298 | +0.0028 | 0.568 |
+| 25 to 49 | 16,591 | +0.0139 | 0.599 |
+| 50 to 99 | 8,461 | +0.0110 | 0.600 |
+| 100 or more | 791 | +0.0241 | 0.671 |
+
+What I take from this:
+
+1. **On this file the result is the published one.** Under the published design (random folds, eight fields) the
+   baseline here is 0.653 against the published 0.658, and the TF-IDF score adds 0.0135, twice the 0.0069 of the
+   fine-tuned BERT score. The small gain is a property of these descriptions, not of a weak text model.
+2. **The test design is worth about 0.004.** With the grade in the baseline the same score adds 0.0098 under random
+   folds and 0.0057 out of time. Random folds test on months the model was fitted on, for the text model as well as
+   for the gradient boosting; every AUC level is also higher there (0.679 against 0.645 for B+G).
+3. **The grade takes about half, out of time.** Over bureau and application data the description adds 0.0108; with
+   the sub-grade in the baseline it adds 0.0057. Under random folds the grade makes little difference (0.0103 and
+   0.0098), which I cannot explain yet.
+4. **Length is the main difference from the Prosper result.** Descriptions under ten words (28% of the test loans
+   that have one) add nothing; from 25 words the gain is above 0.01, and on the 791 loans with 100 words or more it
+   is 0.024, the order of the 0.019 reported for requests of 208 words on average. The median length here fell from
+   55 words in 2010 to 18 in 2013 as the platform grew. Stevenson et al. report the same dependence on length.
+5. **The headline is diluted.** Only 40% of the test loans have a description, so 0.0069 on those loans is 0.0024 on
+   all of them. The 0.0057 above differs from the 0.0069 of section 3 because these models are fitted on loans with
+   a description only and the score is added without the earlier layers.
+
+Still open: whether a transformer fine-tuned on these descriptions would add more than TF-IDF out of time; how much
+of the gain on long descriptions is who chooses to write at length; and whether a ranking gain of this size changes
+decisions for any group (section 5 finds no change across all loans).
+
 ## The same pipeline on AWS
 
 `aws/` runs the build and the two main-window models in the cloud, to check that nothing in the result depends on
@@ -202,11 +265,12 @@ python3 scripts/04_description_window.py   # questions 3, 4, 5, 6
 JAVA_HOME=/opt/homebrew/opt/openjdk@17 python3 scripts/05_h2o.py
 python3 scripts/06_occupation_window.py    # exploratory
 python3 scripts/07_figures.py
+python3 scripts/08_published_designs.py    # exploratory: the designs of published studies
 python3 -m pytest -q tests
 ```
 
 Python 3.13, LightGBM 4.7.0, scikit-learn 1.6.1, pandas 2.2.3, transformers 5.10.2 with PyTorch 2.12.0 (MPS),
-h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about ten minutes on a laptop.
+h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about ten minutes on a laptop. Script 08 takes about twenty.
 
 ## What this cannot show
 
