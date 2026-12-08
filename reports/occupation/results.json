@@ -1,0 +1,283 @@
+{
+  "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+  "exploratory": true,
+  "window": {
+    "fit": [
+      "2013-10",
+      "2014-09"
+    ],
+    "valid": [
+      "2014-10",
+      "2014-12"
+    ],
+    "test": [
+      "2015-01",
+      "2015-12"
+    ]
+  },
+  "loans": {
+    "fit": 144530,
+    "valid": 50020,
+    "test": 282787
+  },
+  "trees": {
+    "B+G": [
+      131,
+      108,
+      109,
+      166,
+      133
+    ],
+    "B+G+J": [
+      144,
+      143,
+      156,
+      138,
+      132
+    ],
+    "B+G+J placebo": [
+      120,
+      157,
+      123,
+      110,
+      105
+    ]
+  },
+  "auc_test": {
+    "B+G": {
+      "estimate": 0.6937646020813804,
+      "ci95": [
+        0.688625457808679,
+        0.6985056934641948
+      ]
+    },
+    "B+G+J": {
+      "estimate": 0.6985036136343235,
+      "ci95": [
+        0.6932109534658957,
+        0.7032562264650535
+      ]
+    },
+    "B+G+J placebo": {
+      "estimate": 0.6939405252548487,
+      "ci95": [
+        0.6889303255779492,
+        0.6987098511071282
+      ]
+    },
+    "G": {
+      "estimate": 0.6782678976350308,
+      "ci95": [
+        0.6746326581869304,
+        0.6823844679872223
+      ]
+    }
+  },
+  "B+G+J minus B+G": {
+    "estimate": 0.004739011552943095,
+    "ci95": [
+      0.004256974410955025,
+      0.005180485532881291
+    ]
+  },
+  "B+G+J placebo minus B+G": {
+    "estimate": 0.00017592317346837305,
+    "ci95": [
+      -6.139100093167925e-05,
+      0.00047977978473142383
+    ]
+  },
+  "gain_minus_placebo_gain": {
+    "estimate": 0.004563088379474722,
+    "ci95": [
+      0.004082839878715822,
+      0.004926315150985944
+    ]
+  },
+  "passes_rule": true,
+  "other_test_measures": {
+    "B+G": {
+      "ks": 0.28351844647554303,
+      "log_loss": 0.3916083394554184,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0318,
+          "observed": 0.0299
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0534,
+          "observed": 0.0556
+        },
+        {
+          "decile": 2,
+          "predicted": 0.07,
+          "observed": 0.0779
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0863,
+          "observed": 0.1018
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1044,
+          "observed": 0.1228
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1244,
+          "observed": 0.1504
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1475,
+          "observed": 0.1737
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1751,
+          "observed": 0.2051
+        },
+        {
+          "decile": 8,
+          "predicted": 0.2119,
+          "observed": 0.2468
+        },
+        {
+          "decile": 9,
+          "predicted": 0.284,
+          "observed": 0.3244
+        }
+      ]
+    },
+    "B+G+J": {
+      "ks": 0.29164484644843525,
+      "log_loss": 0.3900214292219361,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0304,
+          "observed": 0.0279
+        },
+        {
+          "decile": 1,
+          "predicted": 0.051,
+          "observed": 0.0538
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0681,
+          "observed": 0.0753
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0854,
+          "observed": 0.0992
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1037,
+          "observed": 0.1226
+        },
+        {
+          "decile": 5,
+          "predicted": 0.124,
+          "observed": 0.1486
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1473,
+          "observed": 0.1744
+        },
+        {
+          "decile": 7,
+          "predicted": 0.176,
+          "observed": 0.2089
+        },
+        {
+          "decile": 8,
+          "predicted": 0.2146,
+          "observed": 0.2491
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2906,
+          "observed": 0.3286
+        }
+      ]
+    }
+  },
+  "decision": {
+    "short_history_cutoff_months": 124.0,
+    "short_history_test_loans": 54641,
+    "B+G+J vs B+G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 4.137389625407108,
+        "ci95": [
+          -1.2504399731615095,
+          10.694419617746778
+        ]
+      },
+      "declined_by_new_only": 4493,
+      "declined_by_old_only": 4493,
+      "defaults_among_new_only": 1277,
+      "defaults_among_old_only": 1160,
+      "loans": 282787
+    },
+    "B+G+J vs B+G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 12.444867407258284,
+        "ci95": [
+          -0.5295503546867514,
+          25.33459708557239
+        ]
+      },
+      "declined_by_new_only": 1521,
+      "declined_by_old_only": 1434,
+      "defaults_among_new_only": 411,
+      "defaults_among_old_only": 343,
+      "loans": 54641
+    },
+    "B+G+J placebo vs B+G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": -0.5657968718505447,
+        "ci95": [
+          -2.9138805210528225,
+          1.7798102400355695
+        ]
+      },
+      "declined_by_new_only": 1901,
+      "declined_by_old_only": 1901,
+      "defaults_among_new_only": 515,
+      "defaults_among_old_only": 531,
+      "loans": 282787
+    },
+    "B+G+J placebo vs B+G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 3.111216851814571,
+        "ci95": [
+          -3.5327305213657323,
+          9.145387776252065
+        ]
+      },
+      "declined_by_new_only": 601,
+      "declined_by_old_only": 589,
+      "defaults_among_new_only": 162,
+      "defaults_among_old_only": 145,
+      "loans": 54641
+    }
+  },
+  "psi_job_title_score_by_quarter": {
+    "2013Q4": 0.002587715350416926,
+    "2014Q1": 0.005205744320394695,
+    "2014Q2": 0.004878281655424794,
+    "2014Q3": 0.011686624177249178,
+    "2014Q4": 0.0456312892356351,
+    "2015Q1": 0.04518323895126961,
+    "2015Q2": 0.042930906712148074,
+    "2015Q3": 0.045490068172927944,
+    "2015Q4": 0.05404099819336985
+  }
+}

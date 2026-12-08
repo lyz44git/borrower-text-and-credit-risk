@@ -1,0 +1,34 @@
+# Changes to the analysis plan and choices it left open
+
+The plan (`design/analysis_plan.md`, SHA-256 in `logs/plan_hash.txt`) has not been edited. This file records where the
+code had to choose something the plan did not fix, and the one analysis added after results were seen.
+
+## Choices the plan left open
+
+- **Seeds.** The plan fits seed 0 and repeats the primary comparisons with seeds 1 to 4, reporting the mean. Every
+  LightGBM layer is fitted with seeds 0 to 4 and the reported AUC is the mean over the five; inside each bootstrap
+  draw the AUC is also the mean over the five seeds, so the intervals include seed variation.
+- **Description placebos.** "Each text replaced by that of another loan from the same issue month and sub-grade in
+  the same split" is applied among loans that have a description. Swapping in loans without one would also move the
+  presence and length features, which belong to the previous layer (D0).
+- **Description test, with and without text.** The description-window gains are reported for all test loans (the
+  plan) and, in addition, for the test loans that have a description.
+- **H2O settings.** H2O grows trees by depth, LightGBM by leaves. Depth 5 (at most 32 leaves) stands in for 31 leaves;
+  the other settings match (learning rate 0.05, at least 200 loans per leaf, 80% row and column sampling, early
+  stopping on validation log loss). H2O is fitted with seed 0 only, with release 3.46.0.9 (3.48.0.1 asks for a
+  licence key at start-up).
+- **Row order.** LightGBM's row sampling and the text models depend on the order of rows, and Spark does not keep the
+  file order, so the sample is kept in loan-id order in both the pandas and the Spark build. Order alone moved the
+  main-window AUCs in the fourth decimal.
+- **AWS run.** The SageMaker container pins LightGBM 4.6.0 where the local run used 4.7.0; the plan's parity check is
+  to three decimals.
+
+## Added after results were seen (2026-12-08)
+
+- **Occupation window** (`scripts/06_occupation_window.py`, `reports/occupation/`). The main-window job-title score
+  failed, and its population stability index jumped from 0.41 in 2013 to 1.17 and 1.20 in 2014 and 2015. The
+  most common values show why: up to 2013-09 the field holds the employer's name ("us army", "walmart", "bank of
+  america"); from 2013-10 it holds the occupation ("teacher", "manager", "registered nurse"). The main-window score was
+  fitted on employer names and applied to occupations. The same layers, placebo and rule are therefore refitted on
+  occupations only: fit 2013-10 to 2014-09, validation 2014-10 to 2014-12, test 2015. This is exploratory: it was
+  chosen after seeing the main-window result and is reported apart from the plan's rule.
