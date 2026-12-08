@@ -1,5 +1,7 @@
 # What does a borrower's own text add to a credit score?
 
+[![tests](https://github.com/lyz44git/borrower-text-and-credit-risk/actions/workflows/tests.yml/badge.svg)](https://github.com/lyz44git/borrower-text-and-credit-risk/actions/workflows/tests.yml)
+
 > **Takeaway.** On 620,783 LendingClub loans, the text an applicant writes adds little to bureau data and the
 > platform's grade. The job title adds nothing (test AUC −0.0004, 95% interval −0.0009 to 0.0002): the field switched
 > from employer name to occupation in 2013-10, and its stability index (1.17 in 2014) flags the switch before any
@@ -187,6 +189,9 @@ Spark output read by the fitting job and in Athena; the test AUCs are 0.66699 (B
 0.66699 and 0.66660 locally, a largest difference of 0.00003 ([`reports/aws/parity.json`](reports/aws/parity.json)).
 
 ## Reproduce
+
+`pip install -r requirements.txt` covers the sample, models, figures and tests; `requirements-extra.txt` adds
+the sentiment models, H2O, PySpark and the AWS clients.
 
 ```bash
 python3 scripts/00_step0_counts.py         # counts by issue month; fixes M*

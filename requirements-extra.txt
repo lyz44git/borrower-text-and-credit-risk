@@ -1,0 +1,11 @@
+# scripts/02_sentiment.py
+torch==2.12.0
+transformers==5.10.2
+vaderSentiment==3.3.2
+# scripts/05_h2o.py (needs Java 17)
+h2o==3.46.0.9
+# aws/check_spark_local.py (needs Java 17)
+pyspark==4.3.0
+# aws/pipeline.py
+boto3
+sagemaker<3
