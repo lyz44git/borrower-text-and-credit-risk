@@ -20,8 +20,11 @@ code had to choose something the plan did not fix, and the one analysis added af
 - **Row order.** LightGBM's row sampling and the text models depend on the order of rows, and Spark does not keep the
   file order, so the sample is kept in loan-id order in both the pandas and the Spark build. Order alone moved the
   main-window AUCs in the fourth decimal.
-- **AWS run.** The SageMaker container pins LightGBM 4.6.0 where the local run used 4.7.0; the plan's parity check is
-  to three decimals.
+- **AWS run.** The plan names EMR Serverless for the Spark step. The run uses an AWS account on the Free plan, which
+  does not offer EMR, so the same PySpark script runs as a SageMaker Processing job on the Spark 3.5 container.
+  Athena is used where the account allows it; otherwise the row counts come from the Spark output read in the
+  training job. The training container installs the LightGBM, scikit-learn, pandas and PyArrow versions of the local
+  run (`aws/requirements.txt`).
 
 ## Added after results were seen (2026-12-08)
 

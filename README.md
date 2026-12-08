@@ -167,9 +167,9 @@ LightGBM scores. The conclusion on the job title does not depend on the implemen
 the machine it ran on:
 
 1. the raw file and the code go to a private S3 bucket (`aws/pipeline.py setup`, `upload`);
-2. EMR Serverless runs `aws/spark_build_sample.py`, the sample rebuilt in PySpark, and writes Parquet partitioned by
-   issue year (`spark`);
-3. Athena counts the loans by split on that table (`athena`, `aws/athena_table.sql`);
+2. a SageMaker Processing job on the Spark 3.5 container runs `aws/spark_build_sample.py`, the sample rebuilt in
+   PySpark, and writes Parquet partitioned by issue year (`spark`);
+3. Athena counts the loans by split on that table where the account allows it (`athena`, `aws/athena_table.sql`);
 4. a SageMaker training job (scikit-learn container, `aws/train_entry.py`) fits B+G and B+G+J with seeds 0 to 4
    (`train`);
 5. `parity` compares row counts (must agree exactly) and test AUCs (must agree to three decimals) with the local run.

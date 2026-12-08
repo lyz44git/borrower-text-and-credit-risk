@@ -1,5 +1,5 @@
 """SageMaker training job: the main-window layers B+G and B+G+J of scripts/03_main_window.py on the sample written by
-EMR Serverless. Writes the test AUCs and split counts to the model directory (model.tar.gz).
+the Spark processing job. Writes the test AUCs and split counts to the model directory (model.tar.gz).
 
 Runs in the SageMaker scikit-learn container with requirements.txt; the btcr package is uploaded next to this file.
 """

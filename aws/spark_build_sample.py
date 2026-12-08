@@ -1,5 +1,6 @@
-"""The analysis sample of src/btcr/sample.py rebuilt in PySpark, for EMR Serverless. Same filters, features, text
-cleaning and splits; writes Parquet partitioned by issue year.
+"""The analysis sample of src/btcr/sample.py rebuilt in PySpark (Spark 3.5 or later), run as a SageMaker Processing
+job by aws/pipeline.py and on a laptop by aws/check_spark_local.py. Same filters, features, text cleaning and splits;
+writes Parquet partitioned by issue year.
 
     spark-submit spark_build_sample.py s3://<bucket>/raw/accepted_2007_to_2018Q4.csv.gz s3://<bucket>/sample/
 """

@@ -1,20 +1,23 @@
-"""The AWS run: raw file to S3, sample rebuilt by PySpark on EMR Serverless, counted in Athena, B+G and B+G+J fitted
-in a SageMaker training job, then compared with the local run.
+"""The AWS run: raw file to S3, sample rebuilt by PySpark in a SageMaker Processing job, counted in Athena where the
+account allows it, B+G and B+G+J fitted in a SageMaker training job, then compared with the local run.
 
-    python aws/pipeline.py setup      # bucket and the two service roles (S3 access limited to the bucket)
-    python aws/pipeline.py upload     # raw loan file and code
-    python aws/pipeline.py spark      # EMR Serverless job: s3://<bucket>/sample/
-    python aws/pipeline.py athena     # table on the sample; row counts by split
-    python aws/pipeline.py train      # SageMaker training job on ml.m5.2xlarge
+    python aws/pipeline.py setup      # private bucket and one SageMaker role (S3 access limited to the bucket)
+    python aws/pipeline.py upload     # raw loan file
+    python aws/pipeline.py spark      # SageMaker Processing, Spark 3.5: s3://<bucket>/sample/
+    python aws/pipeline.py athena     # table on the sample; row counts by split (skipped if Athena is not available)
+    python aws/pipeline.py train      # SageMaker training job, scikit-learn 1.4-2 container
     python aws/pipeline.py parity     # reports/aws/parity.json
-    python aws/pipeline.py teardown   # deletes the EMR Serverless application (the bucket is kept)
+    python aws/pipeline.py teardown   # empties and deletes the bucket and the role
 
-Region us-east-1. Credentials come from the default AWS profile. Every id is written to reports/aws/state.json.
+Region us-east-1, credentials from the default profile (`aws login`). Ids and timings go to reports/aws/state.json.
+Needs boto3 and the SageMaker Python SDK v2 (`pip install boto3 "sagemaker<3"`).
 """
 import io
 import json
+import shutil
 import sys
 import tarfile
+import tempfile
 import time
 from pathlib import Path
 
@@ -22,9 +25,10 @@ import boto3
 
 ROOT = Path(__file__).resolve().parents[1]
 REGION = "us-east-1"
-SKLEARN_IMAGE = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-scikit-learn:1.2-1-cpu-py3"
+INSTANCE = "ml.m5.xlarge"
 RAW = ROOT / "data_raw" / "accepted_2007_to_2018Q4.csv.gz"
 STATE = ROOT / "reports" / "aws" / "state.json"
+ROLE = "btcr-sagemaker"
 TAGS = [{"Key": "project", "Value": "borrower-text-and-credit-risk"}]
 
 
@@ -40,95 +44,59 @@ def save(**kw):
     return s
 
 
-def bucket():
-    account = boto3.client("sts").get_caller_identity()["Account"]
-    return f"btcr-{account}-{REGION}"
-
-
-def role(iam, name, service, b, extra):
-    trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": service},
-                                                      "Action": "sts:AssumeRole"}]}
-    s3 = [{"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
-           "Resource": f"arn:aws:s3:::{b}/*"},
-          {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation"], "Resource": f"arn:aws:s3:::{b}"}]
-    try:
-        arn = iam.create_role(RoleName=name, AssumeRolePolicyDocument=json.dumps(trust), Tags=TAGS)["Role"]["Arn"]
-    except iam.exceptions.EntityAlreadyExistsException:
-        arn = iam.get_role(RoleName=name)["Role"]["Arn"]
-    iam.put_role_policy(RoleName=name, PolicyName="btcr-access",
-                        PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": s3 + extra}))
-    return arn
+def session():
+    import sagemaker
+    return sagemaker.Session(boto3.Session(region_name=REGION), default_bucket=state()["bucket"])
 
 
 def setup():
-    b = bucket()
+    account = boto3.client("sts").get_caller_identity()["Account"]
+    b = f"btcr-{account}-{REGION}"
     s3 = boto3.client("s3", region_name=REGION)
     if b not in [x["Name"] for x in s3.list_buckets()["Buckets"]]:
         s3.create_bucket(Bucket=b)
     s3.put_public_access_block(Bucket=b, PublicAccessBlockConfiguration={
         "BlockPublicAcls": True, "IgnorePublicAcls": True, "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
+    s3.put_bucket_tagging(Bucket=b, Tagging={"TagSet": TAGS})
     iam = boto3.client("iam")
-    emr = role(iam, "btcr-emr-serverless", "emr-serverless.amazonaws.com", b, [])
-    sm = role(iam, "btcr-sagemaker", "sagemaker.amazonaws.com", b, [
+    trust = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "sagemaker.amazonaws.com"},
+                                                      "Action": "sts:AssumeRole"}]}
+    policy = {"Version": "2012-10-17", "Statement": [
+        {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": f"arn:aws:s3:::{b}/*"},
+        {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation"], "Resource": f"arn:aws:s3:::{b}"},
         {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents",
-                                       "logs:DescribeLogStreams", "cloudwatch:PutMetricData",
-                                       "ecr:GetAuthorizationToken", "ecr:BatchGetImage",
-                                       "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"],
-         "Resource": "*"}])
-    print(json.dumps(save(bucket=b, emr_role=emr, sagemaker_role=sm), indent=1))
-
-
-def source_tar():
-    buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz") as t:
-        t.add(ROOT / "aws" / "train_entry.py", "train_entry.py")
-        t.add(ROOT / "aws" / "requirements.txt", "requirements.txt")
-        for f in sorted((ROOT / "src" / "btcr").glob("*.py")):
-            t.add(f, f"btcr/{f.name}")
-    return buf.getvalue()
+                                       "logs:DescribeLogStreams", "cloudwatch:PutMetricData", "ecr:GetAuthorizationToken",
+                                       "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer",
+                                       "ecr:BatchCheckLayerAvailability"], "Resource": "*"}]}
+    try:
+        arn = iam.create_role(RoleName=ROLE, AssumeRolePolicyDocument=json.dumps(trust), Tags=TAGS)["Role"]["Arn"]
+        time.sleep(10)                                     # a new role takes a few seconds to become usable
+    except iam.exceptions.EntityAlreadyExistsException:
+        arn = iam.get_role(RoleName=ROLE)["Role"]["Arn"]
+    iam.put_role_policy(RoleName=ROLE, PolicyName="btcr-access", PolicyDocument=json.dumps(policy))
+    print(json.dumps(save(bucket=b, sagemaker_role=arn), indent=1))
 
 
 def upload():
     b = state()["bucket"]
-    s3 = boto3.client("s3", region_name=REGION)
-    s3.upload_file(str(RAW), b, f"raw/{RAW.name}")
-    s3.upload_file(str(ROOT / "aws" / "spark_build_sample.py"), b, "code/spark_build_sample.py")
-    s3.put_object(Bucket=b, Key="code/sourcedir.tar.gz", Body=source_tar())
-    print("uploaded to", b)
-
-
-def wait(fn, done, every=30):
-    while True:
-        status = fn()
-        print(time.strftime("%H:%M:%S"), status, flush=True)
-        if status in done:
-            return status
-        time.sleep(every)
+    boto3.client("s3", region_name=REGION).upload_file(str(RAW), b, f"raw/{RAW.name}")
+    print("uploaded", RAW.name, "to", b)
 
 
 def spark():
+    from sagemaker.spark.processing import PySparkProcessor
     s = state()
-    emr = boto3.client("emr-serverless", region_name=REGION)
-    app = s.get("emr_application")
-    if not app:
-        app = emr.create_application(name="btcr", releaseLabel="emr-7.5.0", type="SPARK",
-                                     maximumCapacity={"cpu": "16 vCPU", "memory": "64 GB"},
-                                     autoStopConfiguration={"enabled": True, "idleTimeoutMinutes": 5},
-                                     tags={t["Key"]: t["Value"] for t in TAGS})["applicationId"]
-        save(emr_application=app)
     b = s["bucket"]
-    run = emr.start_job_run(applicationId=app, executionRoleArn=s["emr_role"], name="build-sample", jobDriver={
-        "sparkSubmit": {"entryPoint": f"s3://{b}/code/spark_build_sample.py",
-                        "entryPointArguments": [f"s3://{b}/raw/{RAW.name}", f"s3://{b}/sample/"],
-                        "sparkSubmitParameters": "--conf spark.driver.memory=8g --conf spark.executor.memory=8g "
-                                                 "--conf spark.executor.cores=2 --conf spark.executor.instances=2"}},
-        configurationOverrides={"monitoringConfiguration": {"s3MonitoringConfiguration": {
-            "logUri": f"s3://{b}/logs/emr/"}}})["jobRunId"]
-    save(emr_job_run=run)
-    status = wait(lambda: emr.get_job_run(applicationId=app, jobRunId=run)["jobRun"]["state"],
-                  {"SUCCESS", "FAILED", "CANCELLED"})
-    jr = emr.get_job_run(applicationId=app, jobRunId=run)["jobRun"]
-    save(emr_status=status, emr_billed=jr.get("totalResourceUtilization"), emr_seconds=jr.get("totalExecutionDurationSeconds"))
+    proc = PySparkProcessor(base_job_name="btcr-build-sample", framework_version="3.5", role=s["sagemaker_role"],
+                            instance_count=1, instance_type=INSTANCE, max_runtime_in_seconds=3600,
+                            sagemaker_session=session(), tags=TAGS)
+    start = time.time()
+    proc.run(submit_app=str(ROOT / "aws" / "spark_build_sample.py"),
+             arguments=[f"s3://{b}/raw/{RAW.name}", f"s3://{b}/sample/"], wait=True, logs=False)
+    job = proc.latest_job.describe()
+    save(processing_job=job["ProcessingJobName"], processing_status=job["ProcessingJobStatus"],
+         processing_failure=job.get("FailureReason"), processing_seconds=round(time.time() - start))
+    print(job["ProcessingJobStatus"], job.get("FailureReason", ""))
 
 
 def athena():
@@ -138,51 +106,57 @@ def athena():
 
     def q(sql):
         qid = ath.start_query_execution(QueryString=sql, ResultConfiguration=out)["QueryExecutionId"]
-        st = wait(lambda: ath.get_query_execution(QueryExecutionId=qid)["QueryExecution"]["Status"]["State"],
-                  {"SUCCEEDED", "FAILED", "CANCELLED"}, every=2)
-        if st != "SUCCEEDED":
-            raise RuntimeError(ath.get_query_execution(QueryExecutionId=qid)["QueryExecution"]["Status"])
+        while True:
+            st = ath.get_query_execution(QueryExecutionId=qid)["QueryExecution"]["Status"]
+            if st["State"] in ("SUCCEEDED", "FAILED", "CANCELLED"):
+                break
+            time.sleep(2)
+        if st["State"] != "SUCCEEDED":
+            raise RuntimeError(st.get("StateChangeReason", st["State"]))
         rows = ath.get_query_results(QueryExecutionId=qid)["ResultSet"]["Rows"]
         return [[c.get("VarCharValue") for c in r["Data"]] for r in rows]
 
-    q("CREATE DATABASE IF NOT EXISTS btcr")
-    q((ROOT / "aws" / "athena_table.sql").read_text().replace("{bucket}", b))
-    q("MSCK REPAIR TABLE btcr.sample")
-    main = q("SELECT split_main, count(*) FROM btcr.sample GROUP BY split_main ORDER BY 1")
-    desc = q("SELECT split_desc, count(*) FROM btcr.sample GROUP BY split_desc ORDER BY 1")
-    print(json.dumps(save(athena_counts={"split_main": dict(main[1:]), "split_desc": dict(desc[1:])}), indent=1))
+    try:
+        q("CREATE DATABASE IF NOT EXISTS btcr")
+        q((ROOT / "aws" / "athena_table.sql").read_text().replace("{bucket}", b))
+        q("MSCK REPAIR TABLE btcr.sample")
+        main = q("SELECT split_main, count(*) FROM btcr.sample GROUP BY split_main ORDER BY 1")
+        desc = q("SELECT split_desc, count(*) FROM btcr.sample GROUP BY split_desc ORDER BY 1")
+        save(athena_counts={"split_main": dict(main[1:]), "split_desc": dict(desc[1:])}, athena_error=None)
+    except Exception as e:                                # e.g. Athena not available on the account's plan
+        save(athena_counts=None, athena_error=f"{type(e).__name__}: {e}")
+    print(json.dumps({k: state().get(k) for k in ["athena_counts", "athena_error"]}, indent=1))
 
 
 def train():
+    from sagemaker.sklearn.estimator import SKLearn
     s = state()
     b = s["bucket"]
-    sm = boto3.client("sagemaker", region_name=REGION)
+    src = Path(tempfile.mkdtemp())
+    shutil.copy(ROOT / "aws" / "train_entry.py", src)
+    shutil.copy(ROOT / "aws" / "requirements.txt", src)
+    shutil.copytree(ROOT / "src" / "btcr", src / "btcr", ignore=shutil.ignore_patterns("__pycache__"))
     plan = (ROOT / "logs" / "plan_hash.txt").read_text().split()[0]
-    name = time.strftime("btcr-main-window-%Y%m%d-%H%M%S")
-    hp = {"sagemaker_program": "train_entry.py", "sagemaker_submit_directory": f"s3://{b}/code/sourcedir.tar.gz",
-          "sagemaker_region": REGION, "plan-sha256": plan, "seeds": 5}
-    sm.create_training_job(
-        TrainingJobName=name, RoleArn=s["sagemaker_role"], Tags=TAGS,
-        AlgorithmSpecification={"TrainingImage": SKLEARN_IMAGE, "TrainingInputMode": "File"},
-        HyperParameters={k: json.dumps(v) for k, v in hp.items()},
-        InputDataConfig=[{"ChannelName": "sample", "DataSource": {"S3DataSource": {
-            "S3DataType": "S3Prefix", "S3Uri": f"s3://{b}/sample/", "S3DataDistributionType": "FullyReplicated"}}}],
-        OutputDataConfig={"S3OutputPath": f"s3://{b}/sagemaker/"},
-        ResourceConfig={"InstanceType": "ml.m5.2xlarge", "InstanceCount": 1, "VolumeSizeInGB": 30},
-        StoppingCondition={"MaxRuntimeInSeconds": 3 * 3600})
-    save(training_job=name)
-    status = wait(lambda: sm.describe_training_job(TrainingJobName=name)["TrainingJobStatus"],
-                  {"Completed", "Failed", "Stopped"}, every=60)
-    desc = sm.describe_training_job(TrainingJobName=name)
-    save(training_status=status, training_billable_seconds=desc.get("BillableTimeInSeconds"),
-         training_failure=desc.get("FailureReason"))
-    if status == "Completed":
-        obj = boto3.client("s3", region_name=REGION).get_object(
-            Bucket=b, Key=f"sagemaker/{name}/output/model.tar.gz")["Body"].read()
+    est = SKLearn(entry_point="train_entry.py", source_dir=str(src), framework_version="1.4-2", py_version="py3",
+                  role=s["sagemaker_role"], instance_type=INSTANCE, instance_count=1, max_run=3 * 3600,
+                  hyperparameters={"plan-sha256": plan, "seeds": 5}, sagemaker_session=session(),
+                  base_job_name="btcr-main-window", output_path=f"s3://{b}/sagemaker/", code_location=f"s3://{b}/code",
+                  tags=TAGS)
+    start = time.time()
+    est.fit({"sample": f"s3://{b}/sample/"}, wait=True, logs=False)
+    job = est.latest_training_job.describe()
+    save(training_job=job["TrainingJobName"], training_status=job["TrainingJobStatus"],
+         training_failure=job.get("FailureReason"), training_billable_seconds=job.get("BillableTimeInSeconds"),
+         training_wall_seconds=round(time.time() - start))
+    if job["TrainingJobStatus"] == "Completed":
+        bucket, key = job["ModelArtifacts"]["S3ModelArtifacts"].replace("s3://", "").split("/", 1)
+        obj = boto3.client("s3", region_name=REGION).get_object(Bucket=bucket, Key=key)["Body"].read()
         with tarfile.open(fileobj=io.BytesIO(obj)) as t:
             metrics = json.load(t.extractfile("metrics.json"))
         save(training_metrics=metrics)
         print(json.dumps(metrics, indent=1))
+    else:
+        print(job["TrainingJobStatus"], job.get("FailureReason"))
 
 
 def parity():
@@ -191,33 +165,39 @@ def parity():
     local = pd.read_parquet(ROOT / "data" / "sample.parquet", columns=["split_main", "split_desc"])
     res = json.loads((ROOT / "reports" / "main" / "results.json").read_text())
     m = s["training_metrics"]
+    ath = s.get("athena_counts") or {}
     rows = {}
     for col in ["split_main", "split_desc"]:
         lc = {k: int(v) for k, v in local[col].value_counts().items()}
-        for k in sorted(set(lc) | set(s["athena_counts"][col]) | set(m["counts"][col])):
-            rows[f"{col}={k}"] = {"local": lc.get(k), "athena": int(s["athena_counts"][col].get(k, 0)),
-                                  "sagemaker": m["counts"][col].get(k)}
-    auc = {k: {"local": res["auc_test"][k]["estimate"], "aws": m["auc_test_mean_of_seeds"][k]}
-           for k in ["B+G", "B+G+J"]}
-    out = {"row_counts": rows, "row_counts_agree": all(len({v["local"], v["athena"], v["sagemaker"]}) == 1
-                                                       for v in rows.values()),
-           "auc_test": auc, "auc_agree_to_3_decimals": all(round(v["local"], 3) == round(v["aws"], 3)
-                                                          for v in auc.values()),
-           "emr_seconds": s.get("emr_seconds"), "training_billable_seconds": s.get("training_billable_seconds")}
+        for k in sorted(set(lc) | set(m["counts"][col])):
+            rows[f"{col}={k}"] = {"local": lc.get(k), "sagemaker": m["counts"][col].get(k),
+                                  "athena": int(ath[col][k]) if col in ath and k in ath[col] else None}
+    agree = all(v["local"] == v["sagemaker"] and v["athena"] in (None, v["local"]) for v in rows.values())
+    auc = {k: {"local": res["auc_test"][k]["estimate"], "aws": m["auc_test_mean_of_seeds"][k]} for k in ["B+G", "B+G+J"]}
+    out = {"row_counts": rows, "row_counts_agree": agree, "athena": "used" if ath else s.get("athena_error"),
+           "auc_test": auc,
+           "auc_agree_to_3_decimals": all(round(v["local"], 3) == round(v["aws"], 3) for v in auc.values()),
+           "largest_auc_difference": max(abs(v["local"] - v["aws"]) for v in auc.values()),
+           "processing_seconds": s.get("processing_seconds"),
+           "training_billable_seconds": s.get("training_billable_seconds"), "instance_type": INSTANCE}
     (ROOT / "reports" / "aws" / "parity.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))
 
 
 def teardown():
     s = state()
-    if s.get("emr_application"):
-        emr = boto3.client("emr-serverless", region_name=REGION)
-        emr.stop_application(applicationId=s["emr_application"])
-        wait(lambda: emr.get_application(applicationId=s["emr_application"])["application"]["state"],
-             {"STOPPED", "CREATED"}, every=10)
-        emr.delete_application(applicationId=s["emr_application"])
-        save(emr_application=None)
-    print("EMR Serverless application deleted; bucket", s.get("bucket"), "kept")
+    b = s.get("bucket")
+    if b:
+        boto3.resource("s3", region_name=REGION).Bucket(b).objects.all().delete()
+        boto3.client("s3", region_name=REGION).delete_bucket(Bucket=b)
+    iam = boto3.client("iam")
+    try:
+        iam.delete_role_policy(RoleName=ROLE, PolicyName="btcr-access")
+        iam.delete_role(RoleName=ROLE)
+    except iam.exceptions.NoSuchEntityException:
+        pass
+    save(bucket=None, sagemaker_role=None, torn_down=time.strftime("%Y-%m-%d"))
+    print("bucket and role deleted")
 
 
 if __name__ == "__main__":
