@@ -1,0 +1,63 @@
+{
+  "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+  "h2o_version": "3.46.0.9",
+  "settings": {
+    "ntrees": 5000,
+    "learn_rate": 0.05,
+    "max_depth": 5,
+    "min_rows": 200,
+    "sample_rate": 0.8,
+    "col_sample_rate_per_tree": 0.8,
+    "stopping_metric": "logloss",
+    "stopping_rounds": 10,
+    "stopping_tolerance": 0,
+    "score_tree_interval": 10,
+    "seed": 0
+  },
+  "trees": {
+    "B+G": 250,
+    "B+G+J": 240
+  },
+  "test_loans": 445357,
+  "auc_test": {
+    "B+G (H2O)": {
+      "estimate": 0.663123992533676,
+      "ci95": [
+        0.6584293882124002,
+        0.6676860542850586
+      ]
+    },
+    "B+G+J (H2O)": {
+      "estimate": 0.6622183805806635,
+      "ci95": [
+        0.6577315998030123,
+        0.6666695443920442
+      ]
+    },
+    "B+G (LightGBM, predictions averaged over seeds 0-4)": {
+      "estimate": 0.6683679898872037,
+      "ci95": [
+        0.6631503163912967,
+        0.6734669324990487
+      ]
+    },
+    "B+G+J (LightGBM, predictions averaged over seeds 0-4)": {
+      "estimate": 0.6680122634704296,
+      "ci95": [
+        0.6631092424369643,
+        0.6728193850218102
+      ]
+    }
+  },
+  "B+G+J minus B+G (H2O)": {
+    "estimate": -0.0009056119530125306,
+    "ci95": [
+      -0.0017395962877564813,
+      4.3056550807227244e-05
+    ]
+  },
+  "rank_correlation_with_lightgbm": {
+    "B+G": 0.9695018496249568,
+    "B+G+J": 0.9675405846125831
+  }
+}

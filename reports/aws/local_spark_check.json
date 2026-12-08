@@ -1,0 +1,44 @@
+{
+  "spark_version": "4.3.0",
+  "rows": {
+    "pandas": 620783,
+    "spark": 620783
+  },
+  "split_counts_agree": {
+    "split_main": true,
+    "split_desc": true
+  },
+  "same_loan_ids": true,
+  "loans_differing_by_column": {
+    "month": 0,
+    "year": 0,
+    "default": 0,
+    "loan_amnt": 0,
+    "log_annual_inc": 0,
+    "verification_status": 0,
+    "dti": 0,
+    "emp_length": 0,
+    "home_ownership": 0,
+    "purpose": 0,
+    "addr_state": 0,
+    "fico": 0,
+    "credit_history_months": 0,
+    "open_acc": 0,
+    "total_acc": 0,
+    "revol_bal": 0,
+    "revol_util": 0,
+    "inq_last_6mths": 0,
+    "delinq_2yrs": 0,
+    "pub_rec": 0,
+    "mths_since_last_delinq": 0,
+    "sub_grade": 0,
+    "job_title": 0,
+    "description": 0,
+    "added_on_stamps": 0,
+    "has_description": 0,
+    "log_words": 0,
+    "split_main": 0,
+    "split_desc": 0
+  },
+  "identical": true
+}
