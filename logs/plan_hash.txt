@@ -1,0 +1,1 @@
+4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c  design/analysis_plan.md  2026-12-08T20:25:48Z  written before the loan file was downloaded
