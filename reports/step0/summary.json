@@ -1,0 +1,13 @@
+{
+  "file": "accepted_2007_to_2018Q4.csv.gz",
+  "rows_in_file": 2260701,
+  "loans_in_sample": 620930,
+  "loans_final_status": 620783,
+  "M_star": "2014-03",
+  "excluded_statuses": {
+    "Current": 72,
+    "Late (31-120 days)": 61,
+    "In Grace Period": 9,
+    "Late (16-30 days)": 5
+  }
+}
