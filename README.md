@@ -169,9 +169,9 @@ the machine it ran on:
 1. the raw file and the code go to a private S3 bucket (`aws/pipeline.py setup`, `upload`);
 2. a SageMaker Processing job on the Spark 3.5 container runs `aws/spark_build_sample.py`, the sample rebuilt in
    PySpark, and writes Parquet partitioned by issue year (`spark`);
-3. Athena counts the loans by split on that table where the account allows it (`athena`, `aws/athena_table.sql`);
-4. a SageMaker training job (scikit-learn container, `aws/train_entry.py`) fits B+G and B+G+J with seeds 0 to 4
-   (`train`);
+3. Athena counts the loans by split on that table (`athena`, `aws/athena_table.sql`);
+4. a second SageMaker Processing job (scikit-learn container, `aws/fit_processing.py` and `aws/train_entry.py`) fits
+   B+G and B+G+J with seeds 0 to 4 (`train`);
 5. `parity` compares row counts (must agree exactly) and test AUCs (must agree to three decimals) with the local run.
 
 Before any cloud run, `aws/check_spark_local.py` builds the sample with the same Spark code on a laptop and compares
@@ -181,7 +181,10 @@ both builds, because LightGBM's row sampling depends on the order of rows.
 
 `aws/train_entry.py` run locally on the same sample gives test AUCs of 0.66699 (B+G) and 0.66660 (B+G+J), equal to
 those of `scripts/03_main_window.py` ([`reports/aws/train_entry_local_metrics.json`](reports/aws/train_entry_local_metrics.json)).
-The cloud run itself is not yet in this repository: `reports/aws/parity.json` will hold its comparison.
+The cloud run (us-east-1, both jobs on ml.t3.xlarge, 454 s for the Spark job and 459 s for the fitting job
+including start-up) agrees with the local run. Loan counts in every split are identical in the pandas build, in the
+Spark output read by the fitting job and in Athena; the test AUCs are 0.66699 (B+G) and 0.66657 (B+G+J) against
+0.66699 and 0.66660 locally, a largest difference of 0.00003 ([`reports/aws/parity.json`](reports/aws/parity.json)).
 
 ## Reproduce
 

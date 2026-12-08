@@ -1,22 +1,21 @@
 """The AWS run: raw file to S3, sample rebuilt by PySpark in a SageMaker Processing job, counted in Athena where the
-account allows it, B+G and B+G+J fitted in a SageMaker training job, then compared with the local run.
+account allows it, B+G and B+G+J fitted in a second SageMaker Processing job, then compared with the local run.
+Both jobs run on ml.t3.xlarge: a new account's quotas allow processing jobs on t3 instances and no training jobs.
 
     python aws/pipeline.py setup      # private bucket and one SageMaker role (S3 access limited to the bucket)
     python aws/pipeline.py upload     # raw loan file
     python aws/pipeline.py spark      # SageMaker Processing, Spark 3.5: s3://<bucket>/sample/
-    python aws/pipeline.py athena     # table on the sample; row counts by split (skipped if Athena is not available)
-    python aws/pipeline.py train      # SageMaker training job, scikit-learn 1.4-2 container
+    python aws/pipeline.py athena     # table on the sample; row counts by split (recorded, not fatal, if unavailable)
+    python aws/pipeline.py train      # SageMaker Processing, scikit-learn 1.4-2 container: B+G and B+G+J
     python aws/pipeline.py parity     # reports/aws/parity.json
     python aws/pipeline.py teardown   # empties and deletes the bucket and the role
 
 Region us-east-1, credentials from the default profile (`aws login`). Ids and timings go to reports/aws/state.json.
 Needs boto3 and the SageMaker Python SDK v2 (`pip install boto3 "sagemaker<3"`).
 """
-import io
 import json
 import shutil
 import sys
-import tarfile
 import tempfile
 import time
 from pathlib import Path
@@ -25,7 +24,7 @@ import boto3
 
 ROOT = Path(__file__).resolve().parents[1]
 REGION = "us-east-1"
-INSTANCE = "ml.m5.xlarge"
+INSTANCE = "ml.t3.xlarge"
 RAW = ROOT / "data_raw" / "accepted_2007_to_2018Q4.csv.gz"
 STATE = ROOT / "reports" / "aws" / "state.json"
 ROLE = "btcr-sagemaker"
@@ -129,7 +128,8 @@ def athena():
 
 
 def train():
-    from sagemaker.sklearn.estimator import SKLearn
+    from sagemaker.processing import ProcessingInput, ProcessingOutput
+    from sagemaker.sklearn.processing import SKLearnProcessor
     s = state()
     b = s["bucket"]
     src = Path(tempfile.mkdtemp())
@@ -137,26 +137,24 @@ def train():
     shutil.copy(ROOT / "aws" / "requirements.txt", src)
     shutil.copytree(ROOT / "src" / "btcr", src / "btcr", ignore=shutil.ignore_patterns("__pycache__"))
     plan = (ROOT / "logs" / "plan_hash.txt").read_text().split()[0]
-    est = SKLearn(entry_point="train_entry.py", source_dir=str(src), framework_version="1.4-2", py_version="py3",
-                  role=s["sagemaker_role"], instance_type=INSTANCE, instance_count=1, max_run=3 * 3600,
-                  hyperparameters={"plan-sha256": plan, "seeds": 5}, sagemaker_session=session(),
-                  base_job_name="btcr-main-window", output_path=f"s3://{b}/sagemaker/", code_location=f"s3://{b}/code",
-                  tags=TAGS)
+    proc = SKLearnProcessor(framework_version="1.4-2", role=s["sagemaker_role"], instance_type=INSTANCE,
+                            instance_count=1, max_runtime_in_seconds=3 * 3600, base_job_name="btcr-main-window",
+                            sagemaker_session=session(), tags=TAGS)
     start = time.time()
-    est.fit({"sample": f"s3://{b}/sample/"}, wait=True, logs=False)
-    job = est.latest_training_job.describe()
-    save(training_job=job["TrainingJobName"], training_status=job["TrainingJobStatus"],
-         training_failure=job.get("FailureReason"), training_billable_seconds=job.get("BillableTimeInSeconds"),
-         training_wall_seconds=round(time.time() - start))
-    if job["TrainingJobStatus"] == "Completed":
-        bucket, key = job["ModelArtifacts"]["S3ModelArtifacts"].replace("s3://", "").split("/", 1)
-        obj = boto3.client("s3", region_name=REGION).get_object(Bucket=bucket, Key=key)["Body"].read()
-        with tarfile.open(fileobj=io.BytesIO(obj)) as t:
-            metrics = json.load(t.extractfile("metrics.json"))
+    proc.run(code=str(ROOT / "aws" / "fit_processing.py"), arguments=[plan], wait=True, logs=False,
+             inputs=[ProcessingInput(source=f"s3://{b}/sample/", destination="/opt/ml/processing/input/sample"),
+                     ProcessingInput(source=str(src), destination="/opt/ml/processing/input/src")],
+             outputs=[ProcessingOutput(source="/opt/ml/processing/output", destination=f"s3://{b}/fit/")])
+    job = proc.latest_job.describe()
+    save(fit_job=job["ProcessingJobName"], fit_status=job["ProcessingJobStatus"], fit_failure=job.get("FailureReason"),
+         fit_seconds=round(time.time() - start))
+    if job["ProcessingJobStatus"] == "Completed":
+        obj = boto3.client("s3", region_name=REGION).get_object(Bucket=b, Key="fit/metrics.json")["Body"].read()
+        metrics = json.loads(obj)
         save(training_metrics=metrics)
         print(json.dumps(metrics, indent=1))
     else:
-        print(job["TrainingJobStatus"], job.get("FailureReason"))
+        print(job["ProcessingJobStatus"], job.get("FailureReason"))
 
 
 def parity():
@@ -179,7 +177,7 @@ def parity():
            "auc_agree_to_3_decimals": all(round(v["local"], 3) == round(v["aws"], 3) for v in auc.values()),
            "largest_auc_difference": max(abs(v["local"] - v["aws"]) for v in auc.values()),
            "processing_seconds": s.get("processing_seconds"),
-           "training_billable_seconds": s.get("training_billable_seconds"), "instance_type": INSTANCE}
+           "fit_seconds": s.get("fit_seconds"), "instance_type": INSTANCE}
     (ROOT / "reports" / "aws" / "parity.json").write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=1))
 

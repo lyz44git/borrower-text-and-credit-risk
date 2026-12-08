@@ -22,8 +22,9 @@ code had to choose something the plan did not fix, and the one analysis added af
   main-window AUCs in the fourth decimal.
 - **AWS run.** The plan names EMR Serverless for the Spark step. The run uses an AWS account on the Free plan, which
   does not offer EMR, so the same PySpark script runs as a SageMaker Processing job on the Spark 3.5 container.
-  Athena is used where the account allows it; otherwise the row counts come from the Spark output read in the
-  training job. The training container installs the LightGBM, scikit-learn, pandas and PyArrow versions of the local
+  The account's quotas allow processing jobs on t3 instances and no training jobs, so the models are also fitted in a
+  SageMaker Processing job, on ml.t3.xlarge like the Spark step. Athena was available and counts the rows as
+  planned. The training container installs the LightGBM, scikit-learn, pandas and PyArrow versions of the local
   run (`aws/requirements.txt`).
 
 ## Added after results were seen (2026-12-08)

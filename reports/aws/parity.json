@@ -1,0 +1,56 @@
+{
+  "row_counts": {
+    "split_main=fit": {
+      "local": 75004,
+      "sagemaker": 75004,
+      "athena": 75004
+    },
+    "split_main=test": {
+      "local": 445357,
+      "sagemaker": 445357,
+      "athena": 445357
+    },
+    "split_main=valid": {
+      "local": 100422,
+      "sagemaker": 100422,
+      "athena": 100422
+    },
+    "split_desc=after": {
+      "local": 411283,
+      "sagemaker": 411283,
+      "athena": 411283
+    },
+    "split_desc=fit": {
+      "local": 23213,
+      "sagemaker": 23213,
+      "athena": 23213
+    },
+    "split_desc=test": {
+      "local": 159218,
+      "sagemaker": 159218,
+      "athena": 159218
+    },
+    "split_desc=valid": {
+      "local": 27069,
+      "sagemaker": 27069,
+      "athena": 27069
+    }
+  },
+  "row_counts_agree": true,
+  "athena": "used",
+  "auc_test": {
+    "B+G": {
+      "local": 0.6669888092946195,
+      "aws": 0.6669888092946197
+    },
+    "B+G+J": {
+      "local": 0.6666005193867655,
+      "aws": 0.6665670081965779
+    }
+  },
+  "auc_agree_to_3_decimals": true,
+  "largest_auc_difference": 3.351119018757398e-05,
+  "processing_seconds": 454,
+  "fit_seconds": 459,
+  "instance_type": "ml.t3.xlarge"
+}
