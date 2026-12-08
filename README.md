@@ -210,7 +210,9 @@ What I take from this:
    fine-tuned BERT score. The small gain is a property of these descriptions, not of a weak text model.
 2. **The test design is worth about 0.004.** With the grade in the baseline the same score adds 0.0098 under random
    folds and 0.0057 out of time. Random folds test on months the model was fitted on, for the text model as well as
-   for the gradient boosting; every AUC level is also higher there (0.679 against 0.645 for B+G).
+   for the gradient boosting; every AUC level is also higher there (0.679 against 0.645 for B+G). The two designs
+   also differ in size: the out-of-time fit months hold 17,218 loans with a description, a random fold fits on
+   about 66,000, so part of the 0.004 is sample size and not time.
 3. **The grade takes about half, out of time.** Over bureau and application data the description adds 0.0108; with
    the sub-grade in the baseline it adds 0.0057. Under random folds the grade makes little difference (0.0103 and
    0.0098), which I cannot explain yet.
