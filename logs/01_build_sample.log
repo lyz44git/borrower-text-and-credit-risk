@@ -1,0 +1,26 @@
+{
+  "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+  "loans": 620783,
+  "split_main": {
+    "test": 445357,
+    "valid": 100422,
+    "fit": 75004
+  },
+  "split_desc": {
+    "after": 411283,
+    "test": 159218,
+    "valid": 27069,
+    "fit": 23213
+  },
+  "with_description_by_split_desc": {
+    "after": 63,
+    "fit": 17218,
+    "test": 63672,
+    "valid": 15861
+  },
+  "missing_share": {
+    "revol_util": 0.0006,
+    "mths_since_last_delinq": 0.5113
+  }
+}
+exit 0 after 20 s

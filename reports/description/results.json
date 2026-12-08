@@ -1,0 +1,1006 @@
+{
+  "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+  "m_star": "2014-03",
+  "loans": {
+    "fit": 23213,
+    "valid": 27069,
+    "test": 159218,
+    "after": 411283
+  },
+  "months": {
+    "fit": [
+      "2007-06",
+      "2011-06"
+    ],
+    "valid": [
+      "2011-07",
+      "2012-07"
+    ],
+    "test": [
+      "2012-08",
+      "2014-03"
+    ],
+    "after": [
+      "2014-04",
+      "2015-12"
+    ]
+  },
+  "share_with_description": {
+    "fit": 0.7417395424977383,
+    "valid": 0.5859470242713066,
+    "test": 0.39990453340702686,
+    "after": 0.0001531791977786585
+  },
+  "trees": {
+    "B+G": [
+      41,
+      45,
+      43,
+      41,
+      52
+    ],
+    "B+G+J": [
+      52,
+      52,
+      60,
+      55,
+      42
+    ],
+    "B+G+J+D0": [
+      45,
+      41,
+      47,
+      45,
+      52
+    ],
+    "B+G+J+D0+D1": [
+      44,
+      40,
+      36,
+      44,
+      36
+    ],
+    "B+G+J+D0+D1+D2": [
+      46,
+      51,
+      50,
+      41,
+      58
+    ],
+    "B+G+J+D0+D1 placebo": [
+      38,
+      41,
+      42,
+      37,
+      58
+    ],
+    "B+G+J+D0+D1+D2 placebo": [
+      46,
+      45,
+      57,
+      41,
+      58
+    ],
+    "B+G+J+D0+D1 (VADER)": [
+      46,
+      41,
+      36,
+      39,
+      47
+    ]
+  },
+  "auc_test": {
+    "B+G": {
+      "estimate": 0.6399574159118862,
+      "ci95": [
+        0.6330298244643306,
+        0.646842141576422
+      ]
+    },
+    "B+G+J": {
+      "estimate": 0.6403293101223267,
+      "ci95": [
+        0.6334981620289033,
+        0.6468581183225406
+      ]
+    },
+    "B+G+J+D0": {
+      "estimate": 0.6409166920389466,
+      "ci95": [
+        0.633581652523817,
+        0.6478223992502594
+      ]
+    },
+    "B+G+J+D0+D1": {
+      "estimate": 0.6416452378204444,
+      "ci95": [
+        0.634836601297532,
+        0.6480741303672117
+      ]
+    },
+    "B+G+J+D0+D1+D2": {
+      "estimate": 0.6440841596729611,
+      "ci95": [
+        0.6367784455537475,
+        0.6505327432617897
+      ]
+    },
+    "B+G+J+D0+D1 placebo": {
+      "estimate": 0.6420784375599318,
+      "ci95": [
+        0.6348617890044028,
+        0.648987224464857
+      ]
+    },
+    "B+G+J+D0+D1+D2 placebo": {
+      "estimate": 0.6405874763000655,
+      "ci95": [
+        0.6333845305197469,
+        0.6472589659543942
+      ]
+    },
+    "B+G+J+D0+D1 (VADER)": {
+      "estimate": 0.6425450688489555,
+      "ci95": [
+        0.6357951873779951,
+        0.6491279662809554
+      ]
+    },
+    "G": {
+      "estimate": 0.6400511500856126,
+      "ci95": [
+        0.6339499267640503,
+        0.6455630787774709
+      ]
+    },
+    "B+G (logistic)": {
+      "estimate": 0.6315293283458681,
+      "ci95": [
+        0.6263318003784711,
+        0.6374068187578692
+      ]
+    },
+    "B+G+J (logistic)": {
+      "estimate": 0.6316930631684358,
+      "ci95": [
+        0.6258920686828955,
+        0.6378430184601819
+      ]
+    },
+    "B+G+J+D0 (logistic)": {
+      "estimate": 0.6295161527757203,
+      "ci95": [
+        0.6236038645455109,
+        0.6356666093733003
+      ]
+    },
+    "B+G+J+D0+D1 (logistic)": {
+      "estimate": 0.6293762614365462,
+      "ci95": [
+        0.6234507964578611,
+        0.6355017937357731
+      ]
+    },
+    "B+G+J+D0+D1+D2 (logistic)": {
+      "estimate": 0.6323724714567235,
+      "ci95": [
+        0.626614798415456,
+        0.6387517345410068
+      ]
+    }
+  },
+  "gains": {
+    "B+G+J minus B+G": {
+      "estimate": 0.0003718942104405931,
+      "ci95": [
+        -0.0008108214844749301,
+        0.0018145567694324682
+      ]
+    },
+    "B+G+J+D0 minus B+G+J": {
+      "estimate": 0.000587381916619889,
+      "ci95": [
+        -0.0004954101600132931,
+        0.001456955334342344
+      ]
+    },
+    "B+G+J+D0+D1 minus B+G+J+D0": {
+      "estimate": 0.0007285457814977248,
+      "ci95": [
+        -0.000206496105613449,
+        0.0018642243360207534
+      ]
+    },
+    "B+G+J+D0+D1+D2 minus B+G+J+D0+D1": {
+      "estimate": 0.0024389218525167067,
+      "ci95": [
+        0.0008533698401471196,
+        0.004490913268222657
+      ]
+    },
+    "B+G+J+D0+D1 placebo minus B+G+J+D0": {
+      "estimate": 0.0011617455209851357,
+      "ci95": [
+        0.0005046085653857474,
+        0.001819283118839829
+      ]
+    },
+    "B+G+J+D0+D1+D2 placebo minus B+G+J+D0+D1": {
+      "estimate": -0.0010577615203788415,
+      "ci95": [
+        -0.001939398699601455,
+        -0.000334443915733579
+      ]
+    },
+    "B+G+J+D0+D1 (VADER) minus B+G+J+D0": {
+      "estimate": 0.0016283768100088247,
+      "ci95": [
+        0.0007243657358942696,
+        0.002691815335948436
+      ]
+    }
+  },
+  "rules": {
+    "D1 (sentiment)": {
+      "gain": {
+        "estimate": 0.0007285457814977248,
+        "ci95": [
+          -0.000206496105613449,
+          0.0018642243360207534
+        ]
+      },
+      "gain_minus_placebo_gain": {
+        "estimate": -0.000433199739487411,
+        "ci95": [
+          -0.0010921248737574302,
+          0.0004194785594821864
+        ]
+      },
+      "passes": false
+    },
+    "D2 (content)": {
+      "gain": {
+        "estimate": 0.0024389218525167067,
+        "ci95": [
+          0.0008533698401471196,
+          0.004490913268222657
+        ]
+      },
+      "gain_minus_placebo_gain": {
+        "estimate": 0.003496683372895548,
+        "ci95": [
+          0.001878190634157173,
+          0.005653725695161302
+        ]
+      },
+      "passes": true
+    }
+  },
+  "gains_loans_with_description": {
+    "B+G+J minus B+G": {
+      "estimate": -0.000336065798047791,
+      "ci95": [
+        -0.0017253670803004384,
+        0.0010513456338893611
+      ]
+    },
+    "B+G+J+D0 minus B+G+J": {
+      "estimate": 0.0013567349506203863,
+      "ci95": [
+        0.0002743851478388876,
+        0.002518440006813144
+      ]
+    },
+    "B+G+J+D0+D1 minus B+G+J+D0": {
+      "estimate": 0.00027975235072497107,
+      "ci95": [
+        -0.0010062426844397899,
+        0.0017960614973282604
+      ]
+    },
+    "B+G+J+D0+D1+D2 minus B+G+J+D0+D1": {
+      "estimate": 0.006862558739669233,
+      "ci95": [
+        0.004485065883593384,
+        0.009727936190436165
+      ]
+    },
+    "B+G+J+D0+D1 placebo minus B+G+J+D0": {
+      "estimate": 0.0015346681953020136,
+      "ci95": [
+        0.0007254337003587352,
+        0.002281836204207999
+      ]
+    },
+    "B+G+J+D0+D1+D2 placebo minus B+G+J+D0+D1": {
+      "estimate": -0.0010802377151050147,
+      "ci95": [
+        -0.0020549523587882535,
+        -0.00023330578916666586
+      ]
+    },
+    "B+G+J+D0+D1 (VADER) minus B+G+J+D0": {
+      "estimate": 0.001487131696446875,
+      "ci95": [
+        0.0005687319063267165,
+        0.002592091804476135
+      ]
+    }
+  },
+  "other_test_measures": {
+    "G": {
+      "ks": 0.2091925894568452,
+      "log_loss": 0.36450667935898085,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0439,
+          "observed": 0.0433
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0886,
+          "observed": 0.075
+        },
+        {
+          "decile": 2,
+          "predicted": 0.1023,
+          "observed": 0.1008
+        },
+        {
+          "decile": 3,
+          "predicted": 0.1056,
+          "observed": 0.088
+        },
+        {
+          "decile": 4,
+          "predicted": 0.124,
+          "observed": 0.1208
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1389,
+          "observed": 0.1747
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1478,
+          "observed": 0.1403
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1685,
+          "observed": 0.1716
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1901,
+          "observed": 0.2061
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2163,
+          "observed": 0.2189
+        }
+      ]
+    },
+    "B+G": {
+      "ks": 0.20805948784025413,
+      "log_loss": 0.36463796541145543,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.049,
+          "observed": 0.0405
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0672,
+          "observed": 0.062
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0803,
+          "observed": 0.084
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0925,
+          "observed": 0.1002
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1055,
+          "observed": 0.1158
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1196,
+          "observed": 0.1304
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1358,
+          "observed": 0.1486
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1558,
+          "observed": 0.168
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1838,
+          "observed": 0.1865
+        },
+        {
+          "decile": 9,
+          "predicted": 0.245,
+          "observed": 0.2213
+        }
+      ]
+    },
+    "B+G+J": {
+      "ks": 0.2071636798433134,
+      "log_loss": 0.36472356045226906,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0449,
+          "observed": 0.0393
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0633,
+          "observed": 0.0631
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0774,
+          "observed": 0.081
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0907,
+          "observed": 0.1014
+        },
+        {
+          "decile": 4,
+          "predicted": 0.105,
+          "observed": 0.1176
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1206,
+          "observed": 0.1321
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1386,
+          "observed": 0.1485
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1604,
+          "observed": 0.1666
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1913,
+          "observed": 0.1855
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2594,
+          "observed": 0.2223
+        }
+      ]
+    },
+    "B+G+J+D0": {
+      "ks": 0.20721031100744963,
+      "log_loss": 0.36427084363784024,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0485,
+          "observed": 0.0384
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0677,
+          "observed": 0.064
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0815,
+          "observed": 0.0815
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0942,
+          "observed": 0.1006
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1075,
+          "observed": 0.1168
+        },
+        {
+          "decile": 5,
+          "predicted": 0.122,
+          "observed": 0.1286
+        },
+        {
+          "decile": 6,
+          "predicted": 0.138,
+          "observed": 0.1496
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1575,
+          "observed": 0.1676
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1844,
+          "observed": 0.1854
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2435,
+          "observed": 0.2247
+        }
+      ]
+    },
+    "B+G+J+D0+D1": {
+      "ks": 0.21037366370266752,
+      "log_loss": 0.3642644655606244,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0519,
+          "observed": 0.0401
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0702,
+          "observed": 0.0608
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0834,
+          "observed": 0.0808
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0953,
+          "observed": 0.1018
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1076,
+          "observed": 0.1168
+        },
+        {
+          "decile": 5,
+          "predicted": 0.121,
+          "observed": 0.1269
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1363,
+          "observed": 0.1502
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1545,
+          "observed": 0.1688
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1796,
+          "observed": 0.1885
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2352,
+          "observed": 0.2225
+        }
+      ]
+    },
+    "B+G+J+D0+D1+D2": {
+      "ks": 0.21577150679331125,
+      "log_loss": 0.3637728018248925,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0464,
+          "observed": 0.0386
+        },
+        {
+          "decile": 1,
+          "predicted": 0.065,
+          "observed": 0.0603
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0788,
+          "observed": 0.0803
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0919,
+          "observed": 0.0985
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1052,
+          "observed": 0.1146
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1198,
+          "observed": 0.1336
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1364,
+          "observed": 0.1512
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1572,
+          "observed": 0.1664
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1868,
+          "observed": 0.1907
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2528,
+          "observed": 0.223
+        }
+      ]
+    }
+  },
+  "decision": {
+    "short_history_cutoff_months": 89.0,
+    "short_history_test_loans": 15017,
+    "B+G+J vs B+G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 0.31403484530643516,
+        "ci95": [
+          -4.854460421978491,
+          6.344590974149541
+        ]
+      },
+      "declined_by_new_only": 2334,
+      "declined_by_old_only": 2334,
+      "defaults_among_new_only": 478,
+      "defaults_among_old_only": 473,
+      "loans": 159218
+    },
+    "B+G+J vs B+G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 17.31371112738896,
+        "ci95": [
+          2.476728826532846,
+          39.51337804269233
+        ]
+      },
+      "declined_by_new_only": 312,
+      "declined_by_old_only": 252,
+      "defaults_among_new_only": 70,
+      "defaults_among_old_only": 44,
+      "loans": 15017
+    },
+    "B+G+J+D0 vs B+G+J, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 1.5701742265321759,
+        "ci95": [
+          -6.121789530534477,
+          11.809264536053657
+        ]
+      },
+      "declined_by_new_only": 1864,
+      "declined_by_old_only": 1864,
+      "defaults_among_new_only": 410,
+      "defaults_among_old_only": 385,
+      "loans": 159218
+    },
+    "B+G+J+D0 vs B+G+J, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 33.96151028833988,
+        "ci95": [
+          18.084902559268915,
+          55.17141565107101
+        ]
+      },
+      "declined_by_new_only": 355,
+      "declined_by_old_only": 125,
+      "defaults_among_new_only": 80,
+      "defaults_among_old_only": 29,
+      "loans": 15017
+    },
+    "B+G+J+D0+D1 vs B+G+J+D0, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": -1.9470160408998982,
+        "ci95": [
+          -10.50201206165957,
+          4.699126059032341
+        ]
+      },
+      "declined_by_new_only": 1734,
+      "declined_by_old_only": 1734,
+      "defaults_among_new_only": 349,
+      "defaults_among_old_only": 380,
+      "loans": 159218
+    },
+    "B+G+J+D0+D1 vs B+G+J+D0, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 3.329559832190184,
+        "ci95": [
+          -19.40478045200276,
+          20.31136876350245
+        ]
+      },
+      "declined_by_new_only": 225,
+      "declined_by_old_only": 209,
+      "defaults_among_new_only": 53,
+      "defaults_among_old_only": 48,
+      "loans": 15017
+    },
+    "B+G+J+D0+D1+D2 vs B+G+J+D0+D1, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 1.0049115049805928,
+        "ci95": [
+          -8.263968452560045,
+          11.765028731755539
+        ]
+      },
+      "declined_by_new_only": 4376,
+      "declined_by_old_only": 4376,
+      "defaults_among_new_only": 922,
+      "defaults_among_old_only": 906,
+      "loans": 159218
+    },
+    "B+G+J+D0+D1+D2 vs B+G+J+D0+D1, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 9.322767530132516,
+        "ci95": [
+          -9.830982418869127,
+          32.00758915652613
+        ]
+      },
+      "declined_by_new_only": 516,
+      "declined_by_old_only": 549,
+      "defaults_among_new_only": 128,
+      "defaults_among_old_only": 114,
+      "loans": 15017
+    },
+    "B+G+J+D0+D1 placebo vs B+G+J+D0, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": -0.2512278762451482,
+        "ci95": [
+          -9.089013715158556,
+          6.005704318417177
+        ]
+      },
+      "declined_by_new_only": 1699,
+      "declined_by_old_only": 1699,
+      "defaults_among_new_only": 358,
+      "defaults_among_old_only": 362,
+      "loans": 159218
+    },
+    "B+G+J+D0+D1 placebo vs B+G+J+D0, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": -0.6659119664380369,
+        "ci95": [
+          -20.838850383509335,
+          13.911227172826823
+        ]
+      },
+      "declined_by_new_only": 174,
+      "declined_by_old_only": 211,
+      "defaults_among_new_only": 46,
+      "defaults_among_old_only": 47,
+      "loans": 15017
+    },
+    "B+G+J+D0+D1+D2 placebo vs B+G+J+D0+D1, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 1.6957881646547501,
+        "ci95": [
+          -2.904266934541674,
+          6.695187735074916
+        ]
+      },
+      "declined_by_new_only": 1686,
+      "declined_by_old_only": 1686,
+      "defaults_among_new_only": 371,
+      "defaults_among_old_only": 344,
+      "loans": 159218
+    },
+    "B+G+J+D0+D1+D2 placebo vs B+G+J+D0+D1, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": -6.659119664380368,
+        "ci95": [
+          -19.546973626424215,
+          7.467174024938461
+        ]
+      },
+      "declined_by_new_only": 198,
+      "declined_by_old_only": 241,
+      "defaults_among_new_only": 42,
+      "defaults_among_old_only": 52,
+      "loans": 15017
+    },
+    "B+G+J+D0+D1 (VADER) vs B+G+J+D0, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 2.449471793390195,
+        "ci95": [
+          -7.177483296103152,
+          9.625346941812115
+        ]
+      },
+      "declined_by_new_only": 1757,
+      "declined_by_old_only": 1757,
+      "defaults_among_new_only": 393,
+      "defaults_among_old_only": 354,
+      "loans": 159218
+    },
+    "B+G+J+D0+D1 (VADER) vs B+G+J+D0, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 11.320503429446628,
+        "ci95": [
+          -15.021652792592018,
+          26.427451321279555
+        ]
+      },
+      "declined_by_new_only": 252,
+      "declined_by_old_only": 191,
+      "defaults_among_new_only": 62,
+      "defaults_among_old_only": 45,
+      "loans": 15017
+    }
+  },
+  "interruption": {
+    "best_description_model": "B+G+J+D0+D1+D2",
+    "loans": 411283,
+    "share_with_description": 0.0001531791977786585,
+    "auc": {
+      "B+G": {
+        "estimate": 0.651810694465429,
+        "ci95": [
+          0.6453503017951014,
+          0.6592813957887356
+        ]
+      },
+      "B+G+J": {
+        "estimate": 0.6509339456517846,
+        "ci95": [
+          0.6446007768026097,
+          0.6583122395834571
+        ]
+      },
+      "B+G+J+D0+D1+D2": {
+        "estimate": 0.6505429048060182,
+        "ci95": [
+          0.6434317454943997,
+          0.6583756728053916
+        ]
+      }
+    },
+    "B+G+J+D0+D1+D2 minus B+G+J": {
+      "estimate": -0.00039104084576646603,
+      "ci95": [
+        -0.002610228536288553,
+        0.0017765453307075295
+      ]
+    },
+    "B+G+J minus B+G": {
+      "estimate": -0.0008767488136444124,
+      "ci95": [
+        -0.0015027892835579205,
+        -0.00023184375806814016
+      ]
+    },
+    "description_window_test_auc": {
+      "B+G": {
+        "estimate": 0.6399574159118862,
+        "ci95": [
+          0.6330298244643306,
+          0.646842141576422
+        ]
+      },
+      "B+G+J": {
+        "estimate": 0.6403293101223267,
+        "ci95": [
+          0.6334981620289033,
+          0.6468581183225406
+        ]
+      },
+      "B+G+J+D0+D1+D2": {
+        "estimate": 0.6440841596729611,
+        "ci95": [
+          0.6367784455537475,
+          0.6505327432617897
+        ]
+      }
+    },
+    "main_window_models_same_loans": {
+      "B+G": {
+        "estimate": 0.6691773860742857,
+        "ci95": [
+          0.6636952694375905,
+          0.6749424556381716
+        ]
+      },
+      "B+G+J": {
+        "estimate": 0.6686704861210675,
+        "ci95": [
+          0.6634880162359326,
+          0.6741524360418197
+        ]
+      }
+    }
+  },
+  "psi_by_year": {
+    "job_title_score": {
+      "2007": 0.2254721800738006,
+      "2008": 0.07376950953694797,
+      "2009": 0.04082006808649213,
+      "2010": 0.028103973479245946,
+      "2011": 0.31502025471241946,
+      "2012": 0.8174063204873436,
+      "2013": 1.2474408725720407,
+      "2014": 2.8417393372505937,
+      "2015": 2.8977334119204787
+    },
+    "log_words": {
+      "2007": 0.283996199901136,
+      "2008": 0.474789012515347,
+      "2009": 0.3221627701301965,
+      "2010": 0.03801374380695873,
+      "2011": 0.19295191410919146,
+      "2012": 0.5772058907798828,
+      "2013": 1.5086124998343529,
+      "2014": 3.3578301869904004,
+      "2015": 7.199656980439391
+    },
+    "sentiment_sst2": {
+      "2007": 0.17483158343480681,
+      "2008": 0.17431636059655942,
+      "2009": 0.013221764509451053,
+      "2010": 0.023063393205991597,
+      "2011": 0.027073457292244224,
+      "2012": 0.03257101173213354,
+      "2013": 0.1274267986279579,
+      "2014": 0.19495011609853263,
+      "2015": 3.9408417728132967
+    },
+    "description_score": {
+      "2007": 0.20734357487790855,
+      "2008": 0.05440217416238487,
+      "2009": 0.018464555037179014,
+      "2010": 0.02188790975529574,
+      "2011": 0.03336189654738354,
+      "2012": 0.008871838394832623,
+      "2013": 0.026056933611547317,
+      "2014": 0.048411468901158716,
+      "2015": 2.8099830953038585
+    }
+  },
+  "share_with_description_by_year": {
+    "2007": 0.9751,
+    "2008": 1.0,
+    "2009": 0.9515,
+    "2010": 0.6556,
+    "2011": 0.5546,
+    "2012": 0.6169,
+    "2013": 0.367,
+    "2014": 0.0694,
+    "2015": 0.0001
+  }
+}

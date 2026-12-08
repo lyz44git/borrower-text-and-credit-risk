@@ -98,4 +98,5 @@ def build(path):
             "total_acc", "revol_bal", "revol_util", "inq_last_6mths", "delinq_2yrs", "pub_rec",
             "mths_since_last_delinq", "sub_grade", "job_title", "description", "added_on_stamps",
             "has_description", "log_words", "split_main", "split_desc"]
-    return d[keep].reset_index(drop=True)
+    # one row order for every run (the Spark build does not keep the file order): loan id, ascending
+    return d[keep].sort_values("id", key=lambda s: s.astype(np.int64)).reset_index(drop=True)

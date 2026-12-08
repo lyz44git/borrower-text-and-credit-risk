@@ -1,0 +1,475 @@
+{
+  "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+  "loans": {
+    "fit": 75004,
+    "valid": 100422,
+    "test": 445357
+  },
+  "trees": {
+    "B": [
+      85,
+      82,
+      79,
+      101,
+      106
+    ],
+    "B+G": [
+      100,
+      85,
+      98,
+      81,
+      83
+    ],
+    "B+G+J": [
+      87,
+      84,
+      94,
+      72,
+      95
+    ],
+    "B+G+J placebo": [
+      100,
+      92,
+      97,
+      79,
+      95
+    ]
+  },
+  "auc_test": {
+    "B": {
+      "estimate": 0.6428633116448641,
+      "ci95": [
+        0.6382576266700996,
+        0.647405137757864
+      ]
+    },
+    "B+G": {
+      "estimate": 0.6669888092946195,
+      "ci95": [
+        0.6617839465398841,
+        0.6720314545979882
+      ]
+    },
+    "B+G+J": {
+      "estimate": 0.6666005193867655,
+      "ci95": [
+        0.6617419653534441,
+        0.6714146634152319
+      ]
+    },
+    "B+G+J placebo": {
+      "estimate": 0.6673195744898447,
+      "ci95": [
+        0.6621065263763211,
+        0.6723584025113098
+      ]
+    },
+    "G": {
+      "estimate": 0.6702870348897961,
+      "ci95": [
+        0.6673617842339714,
+        0.6734467936313213
+      ]
+    },
+    "B (logistic)": {
+      "estimate": 0.6372484873832166,
+      "ci95": [
+        0.6317647697433648,
+        0.6426893981193692
+      ]
+    },
+    "B+G (logistic)": {
+      "estimate": 0.6574539063730552,
+      "ci95": [
+        0.6520239364900096,
+        0.6627894768519808
+      ]
+    },
+    "B+G+J (logistic)": {
+      "estimate": 0.6568942231596598,
+      "ci95": [
+        0.6516955406348024,
+        0.662060244196622
+      ]
+    }
+  },
+  "gains": {
+    "B+G minus B": {
+      "estimate": 0.024125497649755356,
+      "ci95": [
+        0.022415594700464673,
+        0.025710080759251918
+      ]
+    },
+    "B minus G": {
+      "estimate": -0.02742372324493203,
+      "ci95": [
+        -0.031314795012925466,
+        -0.023872267518745143
+      ]
+    },
+    "B+G minus G": {
+      "estimate": -0.0032982255951766737,
+      "ci95": [
+        -0.007491733138155166,
+        0.00041586084040733313
+      ]
+    },
+    "B+G+J minus B+G": {
+      "estimate": -0.0003882899078540003,
+      "ci95": [
+        -0.0008792155245197997,
+        0.00023018496782109817
+      ]
+    },
+    "B+G+J placebo minus B+G": {
+      "estimate": 0.0003307651952252355,
+      "ci95": [
+        3.375052463472639e-05,
+        0.0006010056091593025
+      ]
+    }
+  },
+  "rule_job_title": {
+    "gain": {
+      "estimate": -0.0003882899078540003,
+      "ci95": [
+        -0.0008792155245197997,
+        0.00023018496782109817
+      ]
+    },
+    "gain_minus_placebo_gain": {
+      "estimate": -0.0007190551030792358,
+      "ci95": [
+        -0.0012610072110233544,
+        -0.00012226203374786102
+      ]
+    },
+    "passes": false
+  },
+  "other_test_measures": {
+    "G": {
+      "ks": 0.25281766277503376,
+      "log_loss": 0.39233225714765646,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0513,
+          "observed": 0.0382
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0794,
+          "observed": 0.069
+        },
+        {
+          "decile": 2,
+          "predicted": 0.1077,
+          "observed": 0.0944
+        },
+        {
+          "decile": 3,
+          "predicted": 0.1156,
+          "observed": 0.1151
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1344,
+          "observed": 0.1334
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1523,
+          "observed": 0.1625
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1681,
+          "observed": 0.182
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1845,
+          "observed": 0.2162
+        },
+        {
+          "decile": 8,
+          "predicted": 0.1996,
+          "observed": 0.236
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2235,
+          "observed": 0.2801
+        }
+      ]
+    },
+    "B": {
+      "ks": 0.2079601120601598,
+      "log_loss": 0.39704441605523,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0478,
+          "observed": 0.045
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0729,
+          "observed": 0.0769
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0901,
+          "observed": 0.0957
+        },
+        {
+          "decile": 3,
+          "predicted": 0.1059,
+          "observed": 0.1153
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1219,
+          "observed": 0.1333
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1391,
+          "observed": 0.1511
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1584,
+          "observed": 0.1666
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1814,
+          "observed": 0.19
+        },
+        {
+          "decile": 8,
+          "predicted": 0.2121,
+          "observed": 0.2103
+        },
+        {
+          "decile": 9,
+          "predicted": 0.275,
+          "observed": 0.2617
+        }
+      ]
+    },
+    "B+G": {
+      "ks": 0.24575117731494805,
+      "log_loss": 0.3914406853193992,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0407,
+          "observed": 0.0345
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0617,
+          "observed": 0.0643
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0791,
+          "observed": 0.0873
+        },
+        {
+          "decile": 3,
+          "predicted": 0.0959,
+          "observed": 0.1071
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1133,
+          "observed": 0.1277
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1324,
+          "observed": 0.1492
+        },
+        {
+          "decile": 6,
+          "predicted": 0.154,
+          "observed": 0.1712
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1801,
+          "observed": 0.1966
+        },
+        {
+          "decile": 8,
+          "predicted": 0.2144,
+          "observed": 0.2301
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2811,
+          "observed": 0.278
+        }
+      ]
+    },
+    "B+G+J": {
+      "ks": 0.24628963492467576,
+      "log_loss": 0.39118084001852566,
+      "calibration_by_decile": [
+        {
+          "decile": 0,
+          "predicted": 0.0425,
+          "observed": 0.0346
+        },
+        {
+          "decile": 1,
+          "predicted": 0.0644,
+          "observed": 0.0645
+        },
+        {
+          "decile": 2,
+          "predicted": 0.0828,
+          "observed": 0.0861
+        },
+        {
+          "decile": 3,
+          "predicted": 0.1004,
+          "observed": 0.1085
+        },
+        {
+          "decile": 4,
+          "predicted": 0.1187,
+          "observed": 0.1273
+        },
+        {
+          "decile": 5,
+          "predicted": 0.1387,
+          "observed": 0.1504
+        },
+        {
+          "decile": 6,
+          "predicted": 0.1612,
+          "observed": 0.1724
+        },
+        {
+          "decile": 7,
+          "predicted": 0.1879,
+          "observed": 0.1958
+        },
+        {
+          "decile": 8,
+          "predicted": 0.2224,
+          "observed": 0.2287
+        },
+        {
+          "decile": 9,
+          "predicted": 0.2877,
+          "observed": 0.2779
+        }
+      ]
+    }
+  },
+  "decision": {
+    "short_history_cutoff_months": 99.0,
+    "short_history_test_loans": 46100,
+    "B+G+J vs B+G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": -1.25741820606839,
+        "ci95": [
+          -7.35190722902387,
+          4.546350300203655
+        ]
+      },
+      "declined_by_new_only": 6250,
+      "declined_by_old_only": 6250,
+      "defaults_among_new_only": 1559,
+      "defaults_among_old_only": 1615,
+      "loans": 445357
+    },
+    "B+G+J vs B+G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 24.728850325379607,
+        "ci95": [
+          9.036899729031342,
+          39.68905405248707
+        ]
+      },
+      "declined_by_new_only": 1208,
+      "declined_by_old_only": 719,
+      "defaults_among_new_only": 329,
+      "defaults_among_old_only": 215,
+      "loans": 46100
+    },
+    "B+G+J placebo vs B+G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": 0.583801309960324,
+        "ci95": [
+          -2.159138352167329,
+          3.6390679219850197
+        ]
+      },
+      "declined_by_new_only": 3752,
+      "declined_by_old_only": 3752,
+      "defaults_among_new_only": 928,
+      "defaults_among_old_only": 902,
+      "loans": 445357
+    },
+    "B+G+J placebo vs B+G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": 0.43383947939262474,
+        "ci95": [
+          -7.34881738583842,
+          9.494247968869793
+        ]
+      },
+      "declined_by_new_only": 510,
+      "declined_by_old_only": 518,
+      "defaults_among_new_only": 138,
+      "defaults_among_old_only": 136,
+      "loans": 46100
+    },
+    "B+G vs G, all": {
+      "defaults_avoided_per_10000": {
+        "estimate": -2.672013687895329,
+        "ci95": [
+          -57.66052389764963,
+          49.40849898072175
+        ]
+      },
+      "declined_by_new_only": 26646,
+      "declined_by_old_only": 26646,
+      "defaults_among_new_only": 6662,
+      "defaults_among_old_only": 6781,
+      "loans": 445357
+    },
+    "B+G vs G, short_history": {
+      "defaults_avoided_per_10000": {
+        "estimate": -128.4164859002169,
+        "ci95": [
+          -201.11653087247154,
+          -61.27140800079345
+        ]
+      },
+      "declined_by_new_only": 2613,
+      "declined_by_old_only": 4941,
+      "defaults_among_new_only": 707,
+      "defaults_among_old_only": 1299,
+      "loans": 46100
+    }
+  },
+  "psi_job_title_score": {
+    "2007": 0.17451179348647058,
+    "2008": 0.026861129550432072,
+    "2009": 0.010460166631559749,
+    "2010": 0.028238913728815797,
+    "2011": 0.014729003840244509,
+    "2012": 0.0017126678985405772,
+    "2013": 0.40751472117646587,
+    "2014": 1.1734507160267222,
+    "2015": 1.2027596463598784
+  }
+}
