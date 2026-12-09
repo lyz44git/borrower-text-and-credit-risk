@@ -232,6 +232,47 @@ Criteria and Underwriting"), three months into the test window:
 | 2012-08 to 2012-10, old grading model | 14,743 (1,985) | 0.618 | 0.644 | +0.0053 |
 | 2012-12 to 2014-03, new grading model | 139,300 (17,341) | 0.645 | 0.643 | +0.0074 |
 
+### Fit-sample size, time, and what was known at the time
+
+Two checks on the description score alone, on loans with a description
+([`scripts/10_learning_curve_backtest.py`](scripts/10_learning_curve_backtest.py), exploratory, LightGBM seeds 0
+to 2, state-clustered intervals).
+
+**Fixed test loans, different fit samples.** All fit samples are scored on the same 38,486 loans issued 2013-04
+to 2014-03 (4,620 defaults). Gain of the description score over B+G:
+
+| Fit sample | Loans | Median words | B+G without text | Gain |
+|---|---|---|---|---|
+| Early: issued 2007-06 to 2011-06 (the plan's fit months) | 17,218 | 50 | 0.635 | **+0.0073** (0.0034 to 0.0111) |
+| Recent: the same number drawn from 2012 | 17,218 | 28 | 0.662 | **+0.0029** (0.0004 to 0.0058) |
+| Everything issued to 2012-12 | 48,646 | 34 | 0.658 | **+0.0068** (0.0040 to 0.0103) |
+| Random draws from everything to 2012-12, mean of three | 5,000 / 10,000 / 17,218 / 30,000 | 34 | | +0.0007 / +0.0041 / +0.0037 / +0.0051 |
+
+**A back-test a lender could have run.** Each quarter from 2012Q3 to 2014Q1 is scored by a model fitted either on
+every earlier loan, most of whose outcomes were not yet known, or only on loans issued at least 40 months earlier
+(the 36-month term plus four months to charge off), whose outcomes were known. Pooled over the seven quarters
+(66,412 test loans):
+
+| Fit sample | Loans per quarter | B+G without, with text | Gain |
+|---|---|---|---|
+| Every earlier loan | 30,339 to 85,502 | 0.6667, 0.6737 | **+0.0070** (0.0048 to 0.0093) |
+| Only loans whose outcome was known | 3,875 to 12,505 | 0.6103, 0.6173 | **+0.0070** (0.0035 to 0.0112) |
+
+What these add:
+
+1. **The plan's small, early fit sample did not hold the gain down.** On the same later loans it gives 0.0073, as
+   much as all 48,646 loans to 2012-12 (0.0068). More text helps when it is drawn at random (about zero at 5,000,
+   about 0.004 at 10,000 to 17,218, 0.005 at 30,000), but the early loans are worth more per loan.
+2. **Newer text is not better text.** The 2012 sample of the same size gives the better baseline (0.662 against
+   0.635) and less than half the text gain (0.0029). The early descriptions are longer (median 50 words against
+   28), which fits the gain by length above; the two are not separated here.
+3. **The gain survives using only what was known at the time.** Waiting for outcomes costs the model 0.056 AUC
+   (0.667 against 0.610), because it is fitted on loans two to five years older, and costs the description score
+   nothing (0.0070 in both designs). Quarter by quarter the gain with known outcomes runs from −0.003 to +0.018 on
+   fewer than 12,505 fit loans, so one quarter says little.
+4. So the random-fold advantage in the first table is about testing on the months the model was fitted on, not
+   about the fit sample being small or old.
+
 ### What I take from this
 
 1. **The size is of the order of the published ones on this platform, not a replication of any of them.** Gains
@@ -257,18 +298,17 @@ Criteria and Underwriting"), three months into the test window:
    0.0053, the earlier figure on 1,304 defaults). This also bears on the one asymmetry in the first table, where
    the grade halves the out-of-time gain but not the random-fold gain: out of time, the grade in the test months
    comes from a model that did not exist in the fit months.
-6. **Design and sample size are confounded.** With the grade in the baseline the score adds 0.0098 under random
-   folds and 0.0057 out of time. Random folds test on months the model was fitted on, and they fit on more text:
-   a fold holds 77,401 loans with a description (about 66,000 after its validation rows are set aside) against
-   17,218 in the out-of-time fit months.
+6. **Design, not sample size.** With the grade in the baseline the score adds 0.0098 under random folds and
+   0.0057 out of time. A random fold fits on 77,401 loans with a description (about 66,000 after its validation rows
+   are set aside) against 17,218 in the out-of-time fit months, but the fixed-test check above finds the early
+   17,218 as good as 48,646 later ones, so the difference is testing on the months the model was fitted on.
 7. **Length is a candidate explanation for the Prosper result, not an established one.** Descriptions under ten
    words (28% of the test loans that have one) add nothing and those of 25 to 99 words add more than 0.01, but the
    gain is not monotone, the 0.024 at 100 words or more rests on 791 loans, and who writes at length is not random.
    The median length here fell from 55 words in 2010 to 18 in 2013.
 
-Still open: a learning curve on a fixed set of later loans, to separate fit-sample size from time; whether a
-transformer fine-tuned on these descriptions adds more than TF-IDF out of time; and money measures at the cut-off
-instead of counts of defaults.
+Still open: whether a transformer fine-tuned on these descriptions adds more than TF-IDF out of time; whether
+length or who writes at length drives the gain; and money measures at the cut-off instead of counts of defaults.
 
 ## The same pipeline on AWS
 
@@ -311,11 +351,12 @@ python3 scripts/06_occupation_window.py    # exploratory
 python3 scripts/07_figures.py
 python3 scripts/08_published_designs.py    # exploratory: the designs of published studies
 python3 scripts/09_gain_accounting.py      # exploratory: where the content gain sits
+python3 scripts/10_learning_curve_backtest.py   # exploratory: fit-sample size, time, known outcomes
 python3 -m pytest -q tests
 ```
 
 Python 3.13, LightGBM 4.7.0, scikit-learn 1.6.1, pandas 2.2.3, transformers 5.10.2 with PyTorch 2.12.0 (MPS),
-h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about ten minutes on a laptop. Script 08 takes about twenty.
+h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about ten minutes on a laptop. Scripts 08 and 10 take about twenty minutes each.
 
 ## What this cannot show
 
@@ -325,9 +366,9 @@ h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about 
 - Writing a description was optional. A gain from the description can come from who chose to write one.
 - The grade already contains whatever the platform used that is not in the file, which is why grade alone ranks as
   well as bureau data plus grade here.
-- The tests run forward across issue cohorts, not as a lender could have run them at the time: when the first test
-  loans were issued, many fit and validation loans had not reached maturity, so their outcomes were not yet known.
-  The results measure how a model carries over to later cohorts, not a deployable back-test.
+- The plan's tests run forward across issue cohorts, not as a lender could have run them at the time: when the
+  first test loans were issued, many fit and validation loans had not reached maturity. A back-test with known
+  outcomes only (above) gives the same description gain, but the plan's other results were not repeated that way.
 - No result here is evidence about any other lender's applicants or decisions.
 
 ## Notes

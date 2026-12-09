@@ -49,3 +49,9 @@ code had to choose something the plan did not fix, and the one analysis added af
   of the description window, without refitting: the content gain split exactly over pairs by who wrote a
   description and by whether the two loans share a sub-grade, and the grade, B+G and content gain before and after
   2012-11, when the platform replaced its grading model. Exploratory, point estimates, chosen after the results.
+- **Learning curve and back-test** (`scripts/10_learning_curve_backtest.py`, `reports/learning_curve_backtest/`).
+  On loans with a description: (A) one fixed test set (issued 2013-04 to 2014-03) scored by fit samples that differ
+  in age and size (the plan's early loans, the same number from 2012, everything to 2012-12, random draws of 5,000
+  to 30,000); (B) each quarter from 2012Q3 to 2014Q1 scored by a model fitted on every earlier loan or only on loans
+  issued at least 40 months before the quarter, whose outcome was known. In each fit sample a random 15% is held
+  out for early stopping. Exploratory, chosen after the results, seeds 0 to 2.
