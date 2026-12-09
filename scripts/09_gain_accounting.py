@@ -9,6 +9,9 @@ Uses the saved test predictions of scripts/04_description_window.py (mean over s
    the nine months to 2012-12-31, "Minimum Credit Criteria and Underwriting"): AUC of the grade alone and of B+G,
    and the content gain. 2012-11 itself is left out.
 
+4. Default rates and mean predicted default, by split and by whether a description was written (fit-month
+   predictions are in-sample and are reported only for completeness).
+
     python3 scripts/09_gain_accounting.py
 """
 import json
@@ -45,6 +48,13 @@ def auc(score, y, rows=None):
 def main():
     plan = check_plan()
     p = pd.read_parquet(ROOT / "data" / "predictions_description.parquet")
+    levels = {}
+    for split in ("fit", "test"):
+        for flag, name in ((1, "wrote a description"), (0, "did not")):
+            q = p[(p["split_desc"] == split) & (p["has_description"] == flag)]
+            levels[f"{split}, {name}"] = {"loans": int(len(q)), "default_rate": float(q["default"].mean()),
+                                          "predicted_previous_layer": float(q[OLD].mean()),
+                                          "predicted_with_content": float(q[NEW].mean())}
     p = p[p["split_desc"] == "test"].merge(
         pd.read_parquet(ROOT / "data" / "sample.parquet", columns=["id", "sub_grade"]), on="id")
     y = p["default"].to_numpy()
@@ -54,7 +64,7 @@ def main():
     pairs = pos.sum() * neg.sum()
     res = {"plan_sha256": plan, "test_loans": int(len(p)), "defaults": int(pos.sum()),
            "auc_previous_layer": auc(old, y), "auc_with_content": auc(new, y),
-           "gain": auc(new, y) - auc(old, y)}
+           "gain": auc(new, y) - auc(old, y), "levels": levels}
 
     kinds = {"both wrote": (has, has), "only the defaulter wrote": (has, ~has),
              "only the non-defaulter wrote": (~has, has), "neither wrote": (~has, ~has)}

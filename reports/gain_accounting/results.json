@@ -5,6 +5,32 @@
  "auc_previous_layer": 0.6439629538157038,
  "auc_with_content": 0.6464976614437811,
  "gain": 0.0025347076280772818,
+ "levels": {
+  "fit, wrote a description": {
+   "loans": 17218,
+   "default_rate": 0.1339296085491927,
+   "predicted_previous_layer": 0.13165103665492706,
+   "predicted_with_content": 0.1333197060558172
+  },
+  "fit, did not": {
+   "loans": 5995,
+   "default_rate": 0.10708924103419516,
+   "predicted_previous_layer": 0.11442595579619548,
+   "predicted_with_content": 0.10996835398225088
+  },
+  "test, wrote a description": {
+   "loans": 63672,
+   "default_rate": 0.12278552581982662,
+   "predicted_previous_layer": 0.11720280929306681,
+   "predicted_with_content": 0.12391104943094962
+  },
+  "test, did not": {
+   "loans": 95546,
+   "default_rate": 0.1276871873233835,
+   "predicted_previous_layer": 0.12771832714020215,
+   "predicted_with_content": 0.12410193310290081
+  }
+ },
  "by_who_wrote": {
   "both wrote": {
    "share_of_pairs": 0.15670758817064642,
