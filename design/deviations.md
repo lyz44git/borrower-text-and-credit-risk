@@ -44,3 +44,8 @@ code had to choose something the plan did not fix, and the one analysis added af
   description, out of time and under random stratified 5-fold cross-validation, and the out-of-time gain is split
   by the number of words written. This is exploratory: it was chosen after seeing the description results, uses
   seeds 0 to 2, and reports point estimates without intervals. Nothing in the plan's rule changes.
+
+- **Gain accounting** (`scripts/09_gain_accounting.py`, `reports/gain_accounting/`). From the saved test predictions
+  of the description window, without refitting: the content gain split exactly over pairs by who wrote a
+  description and by whether the two loans share a sub-grade, and the grade, B+G and content gain before and after
+  2012-11, when the platform replaced its grading model. Exploratory, point estimates, chosen after the results.

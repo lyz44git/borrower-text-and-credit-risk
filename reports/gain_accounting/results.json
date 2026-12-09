@@ -1,0 +1,72 @@
+{
+ "plan_sha256": "4e9f59544b304e23aae8a1f67575dd30f2ea4da920315509cc802e42a2df0b4c",
+ "test_loans": 159218,
+ "defaults": 20018,
+ "auc_previous_layer": 0.6439629538157038,
+ "auc_with_content": 0.6464976614437811,
+ "gain": 0.0025347076280772818,
+ "by_who_wrote": {
+  "both wrote": {
+   "share_of_pairs": 0.15670758817064642,
+   "ranked_correctly_previous": 0.6500752363521887,
+   "ranked_correctly_with_content": 0.6567153347382864,
+   "contribution_to_gain": 0.001040553803301167
+  },
+  "only the defaulter wrote": {
+   "share_of_pairs": 0.23384091817364372,
+   "ranked_correctly_previous": 0.5882257838481613,
+   "ranked_correctly_with_content": 0.6417233805327285,
+   "contribution_to_gain": 0.01250992712880247
+  },
+  "only the non-defaulter wrote": {
+   "share_of_pairs": 0.24454241182935357,
+   "ranked_correctly_previous": 0.6991535954100474,
+   "ranked_correctly_with_content": 0.6550741056748067,
+   "contribution_to_gain": -0.010779304732062983
+  },
+  "neither wrote": {
+   "share_of_pairs": 0.3649090818263563,
+   "ranked_correctly_previous": 0.6400697575935671,
+   "ranked_correctly_with_content": 0.6394217370762922,
+   "contribution_to_gain": -0.00023646857196339387
+  }
+ },
+ "by_sub_grade": {
+  "same sub-grade": {
+   "share_of_pairs": 0.05142095102913125,
+   "ranked_correctly_previous": 0.556151970040528,
+   "ranked_correctly_with_content": 0.5651728591276359,
+   "contribution_to_gain": 0.0004638626959874044
+  },
+  "different sub-grades": {
+   "share_of_pairs": 0.9485790489708688,
+   "ranked_correctly_previous": 0.6487230466107343,
+   "ranked_correctly_with_content": 0.6509061487299901,
+   "contribution_to_gain": 0.0020708449320898546
+  }
+ },
+ "by_grading_model": {
+  "2012-08 to 2012-10 (old grading model)": {
+   "loans": 14743,
+   "defaults": 1985,
+   "share_with_description": 0.6590924506545479,
+   "auc_grade_alone": 0.6176532490306867,
+   "auc_B+G": 0.6440581362886645,
+   "content_gain_all_loans": 0.004420874066077163,
+   "content_gain_loans_with_description": 0.005293261451201348,
+   "loans_with_description": 9717,
+   "defaults_with_description": 1304
+  },
+  "2012-12 to 2014-03 (new grading model)": {
+   "loans": 139300,
+   "defaults": 17341,
+   "share_with_description": 0.3650969131371141,
+   "auc_grade_alone": 0.6452904656738722,
+   "auc_B+G": 0.642787727493773,
+   "content_gain_all_loans": 0.0021353090818529985,
+   "content_gain_loans_with_description": 0.007419937134409582,
+   "loans_with_description": 50858,
+   "defaults_with_description": 6076
+  }
+ }
+}

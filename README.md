@@ -9,8 +9,8 @@
 > descriptions swapped between loans of the same month and grade does not; its sentiment adds nothing beyond its
 > placebo. Across all loans, no text source measurably changes how many defaults a 10% decline rule avoids, and once
 > the platform stopped collecting descriptions the model built on them was no better than one without them.
-> The size agrees with what has been published on the same file (0.0069 on loans with a description, here and in
-> Sanz-Guerrero and Arroyo, 2024); larger published gains come from much longer texts and random test folds
+> The size is of the order of published results on the same platform (0.007 to 0.012 on loans with a description,
+> under random splits), and less than half of it comes from ordering applicants who wrote against each other
 > ([comparison](#against-published-results)).
 
 ## Question
@@ -170,21 +170,26 @@ LightGBM scores. The conclusion on the job title does not depend on the implemen
 
 A gain of 0.0024 AUC looks small next to the best-known result on borrower text, and published studies do not agree
 with each other. Before reading the number as a failure of the text or of the model, the same loans were refitted
-under the designs those studies used ([`scripts/08_published_designs.py`](scripts/08_published_designs.py),
-exploratory, point estimates).
+under the designs those studies used ([`scripts/08_published_designs.py`](scripts/08_published_designs.py)) and the
+gain was split with the saved predictions ([`scripts/09_gain_accounting.py`](scripts/09_gain_accounting.py)). Both
+are exploratory and give point estimates.
 
 | Study | Loans | Text | Test | AUC without and with text |
 |---|---|---|---|---|
 | [Netzer, Lemaire and Herzenstein (2019)](https://business.columbia.edu/sites/default/files-efs/pubfiles/15033/When%20Words%20Sweat.pdf) | Prosper, 2007-04 to 2008-10; 19,446 funded loans, 35% default | written to win lenders' bids; 208 words on average | random 10-fold; baseline has credit grade and lender rate | 0.7072 to 0.7260 (+0.019); text alone 0.667 |
-| [Sanz-Guerrero and Arroyo (2024)](https://arxiv.org/abs/2401.16458) | LendingClub; the 119,101 loans with a description, 15% default | the same field as here; 37 words on average, median 24 | random 5-fold; baseline of eight application fields, no grade | 0.6575 to 0.6644 (+0.0069) with a fine-tuned BERT score |
+| [Kriebel and Stitz (2022)](https://doi.org/10.1016/j.ejor.2021.12.024) | LendingClub; the 40,229 loans whose description has at least 40 words | the same field as here | random split (20,000 / 10,000 / 10,229); baseline has FICO, bureau data and sub-grade | 0.702 to 0.709 (+0.007) with unigram TF-IDF; 0.712 with a CNN or BERT; 0.714 with all text models combined; dictionary sentiment +0.000 |
+| [Sanz-Guerrero and Arroyo (2024)](https://arxiv.org/abs/2401.16458) | LendingClub; the 119,101 loans with a description, 15% default | the same field; 37 words on average, median 24 | random 5-fold; baseline of eight application fields, no grade | 0.6575 to 0.6644 (+0.0069) with a fine-tuned BERT score |
 | [Stevenson, Mues and Bravo (2021)](https://arxiv.org/abs/2003.08964) | a small-business lender, 60,000 loans | written by the loan officer; about 200 words | random hold-out and two out-of-time years | combined within 0.01 of structured data alone; text alone 0.61 to 0.71 |
 | [Dorfleitner et al. (2016)](https://econpapers.repec.org/RePEc:eee:jbfina:v:64:y:2016:i:c:p:169-187) | Smava and Auxmoney | description text | regressions on funded loans | text predicts funding, hardly default |
 
-[Kriebel and Stitz (2022)](https://ideas.repec.org/a/eee/ejores/v302y2022i1p309-323.html) also use LendingClub text
-and report that it improves default prediction; their figures are not compared here.
+[Fitzpatrick and Mues (2021)](https://ideas.repec.org/a/eee/ejores/v294y2021i2p711-722.html) also extract topics
+from peer-to-peer loan text; I could not read its tables, so no figure from it is used here. I found no published estimate above 0.01 for borrower-written text that is at once out of time,
+on all loans, and over a baseline with bureau data and the platform's grade.
 
-**The same designs on these loans.** 96,751 loans with a description, issued up to 2014-03 (13% default, 37 words on
-average, median 24). The description score is the TF-IDF model of layer D2, added directly to each baseline.
+### The same designs on these loans
+
+96,751 loans with a description, issued up to 2014-03 (13% default, 37 words on average, median 24). The
+description score is the TF-IDF model of layer D2, added directly to each baseline.
 
 | Baseline | Out of time: without, with, gain | Random 5-fold: without, with, gain |
 |---|---|---|
@@ -203,30 +208,67 @@ Out of time, by how much the applicant wrote (gain over B+G on the 63,672 test l
 | 50 to 99 | 8,461 | +0.0110 | 0.600 |
 | 100 or more | 791 | +0.0241 | 0.671 |
 
-What I take from this:
+### Where the gain sits
 
-1. **On this file the result is the published one.** Under the published design (random folds, eight fields) the
-   baseline here is 0.653 against the published 0.658, and the TF-IDF score adds 0.0135, twice the 0.0069 of the
-   fine-tuned BERT score. The small gain is a property of these descriptions, not of a weak text model.
-2. **The test design is worth about 0.004.** With the grade in the baseline the same score adds 0.0098 under random
-   folds and 0.0057 out of time. Random folds test on months the model was fitted on, for the text model as well as
-   for the gradient boosting; every AUC level is also higher there (0.679 against 0.645 for B+G). The two designs
-   also differ in size: the out-of-time fit months hold 17,218 loans with a description, a random fold fits on
-   about 66,000, so part of the 0.004 is sample size and not time.
-3. **The grade takes about half, out of time.** Over bureau and application data the description adds 0.0108; with
-   the sub-grade in the baseline it adds 0.0057. Under random folds the grade makes little difference (0.0103 and
-   0.0098), which I cannot explain yet.
-4. **Length is the main difference from the Prosper result.** Descriptions under ten words (28% of the test loans
-   that have one) add nothing; from 25 words the gain is above 0.01, and on the 791 loans with 100 words or more it
-   is 0.024, the order of the 0.019 reported for requests of 208 words on average. The median length here fell from
-   55 words in 2010 to 18 in 2013 as the platform grew. Stevenson et al. report the same dependence on length.
-5. **The headline is diluted.** Only 40% of the test loans have a description, so 0.0069 on those loans is 0.0024 on
-   all of them. The 0.0057 above differs from the 0.0069 of section 3 because these models are fitted on loans with
-   a description only and the score is added without the earlier layers.
+The 0.0024 is an average over pairs of one defaulted and one repaid loan. Split by who wrote a description
+(saved predictions averaged over seeds, gain 0.0025):
 
-Still open: whether a transformer fine-tuned on these descriptions would add more than TF-IDF out of time; how much
-of the gain on long descriptions is who chooses to write at length; and whether a ranking gain of this size changes
-decisions for any group (section 5 finds no change across all loans).
+| Pair | Share of pairs | Ranked correctly: before, with content | Contribution to the gain |
+|---|---|---|---|
+| Both wrote | 15.7% | 0.650, 0.657 | +0.0010 |
+| Only the defaulter wrote | 23.4% | 0.588, 0.642 | +0.0125 |
+| Only the repaid borrower wrote | 24.5% | 0.699, 0.655 | −0.0108 |
+| Neither wrote | 36.5% | 0.640, 0.639 | −0.0002 |
+
+Split instead by grade, pairs in the same sub-grade (5.1% of pairs) go from 0.556 to 0.565 and contribute 0.0005;
+pairs in different sub-grades go from 0.649 to 0.651 and contribute 0.0021.
+
+The platform replaced its grading model in 2012-11 (its
+[Form 10-K](https://www.sec.gov/Archives/edgar/data/1409970/000119312513136975/d450565d10k.htm), "Minimum Credit
+Criteria and Underwriting"), three months into the test window:
+
+| Test months | Loans (defaults) | Grade alone | B+G | Content gain, loans with a description |
+|---|---|---|---|---|
+| 2012-08 to 2012-10, old grading model | 14,743 (1,985) | 0.618 | 0.644 | +0.0053 |
+| 2012-12 to 2014-03, new grading model | 139,300 (17,341) | 0.645 | 0.643 | +0.0074 |
+
+### What I take from this
+
+1. **The size is of the order of the published ones on this platform, not a replication of any of them.** Gains
+   on LendingClub loans with a description run from 0.007 to 0.012 under random splits; here the content score
+   adds 0.0069 out of time in the main specification and 0.0057 when added directly to B+G. Each number answers a
+   slightly different question (sample, baseline, split).
+2. **TF-IDF is a competitive baseline here.** Under the eight-field, random-fold design the models here start
+   lower than the published BERT study and end higher (0.6528 to 0.6663 against 0.6575 to 0.6644). Samples,
+   learners and tuning differ, so this does not rank the two methods; Kriebel and Stitz, on one sample, find deep
+   models about 0.003 above TF-IDF.
+3. **Less than half of the gain is about ordering applicants who wrote.** Pairs in which both wrote contribute
+   0.0010 of the 0.0025. The rest is the net of two large opposite moves between writers and non-writers: the
+   layers before the content score put writers too low (predicted default 11.7% against 12.3% observed, and 12.8%
+   for non-writers), and the content score raises them to 12.4%. That correction depends on who chooses to write,
+   which was changing fast (66% of loans in the first test months, 37% afterwards). So 40% coverage does not
+   scale the gain by 0.4, and the part that would carry over to a lender whose applicants all write is the
+   within-writer gain.
+4. **Text still orders applicants inside a grade.** Within a sub-grade the layers before the content score rank at
+   0.556 and the content score adds 0.009; most pairs are across grades, where the grade already does the work.
+5. **The 2012-11 grading model absorbed the bureau data, not the text.** Before it, bureau and application data add
+   0.026 to the grade; after it they add nothing (0.645 against 0.643), which is why result 1 finds the grade alone
+   as good as B+G. The content gain among loans with a description is no smaller afterwards (0.0074 against
+   0.0053, the earlier figure on 1,304 defaults). This also bears on the one asymmetry in the first table, where
+   the grade halves the out-of-time gain but not the random-fold gain: out of time, the grade in the test months
+   comes from a model that did not exist in the fit months.
+6. **Design and sample size are confounded.** With the grade in the baseline the score adds 0.0098 under random
+   folds and 0.0057 out of time. Random folds test on months the model was fitted on, and they fit on more text:
+   a fold holds 77,401 loans with a description (about 66,000 after its validation rows are set aside) against
+   17,218 in the out-of-time fit months.
+7. **Length is a candidate explanation for the Prosper result, not an established one.** Descriptions under ten
+   words (28% of the test loans that have one) add nothing and those of 25 to 99 words add more than 0.01, but the
+   gain is not monotone, the 0.024 at 100 words or more rests on 791 loans, and who writes at length is not random.
+   The median length here fell from 55 words in 2010 to 18 in 2013.
+
+Still open: a learning curve on a fixed set of later loans, to separate fit-sample size from time; whether a
+transformer fine-tuned on these descriptions adds more than TF-IDF out of time; and money measures at the cut-off
+instead of counts of defaults.
 
 ## The same pipeline on AWS
 
@@ -268,6 +310,7 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17 python3 scripts/05_h2o.py
 python3 scripts/06_occupation_window.py    # exploratory
 python3 scripts/07_figures.py
 python3 scripts/08_published_designs.py    # exploratory: the designs of published studies
+python3 scripts/09_gain_accounting.py      # exploratory: where the content gain sits
 python3 -m pytest -q tests
 ```
 
@@ -282,6 +325,9 @@ h2o 3.46.0.9 with Java 17, PySpark 4.3.0. A run of scripts 03 to 06 takes about 
 - Writing a description was optional. A gain from the description can come from who chose to write one.
 - The grade already contains whatever the platform used that is not in the file, which is why grade alone ranks as
   well as bureau data plus grade here.
+- The tests run forward across issue cohorts, not as a lender could have run them at the time: when the first test
+  loans were issued, many fit and validation loans had not reached maturity, so their outcomes were not yet known.
+  The results measure how a model carries over to later cohorts, not a deployable back-test.
 - No result here is evidence about any other lender's applicants or decisions.
 
 ## Notes
